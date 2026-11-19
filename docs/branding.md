@@ -56,3 +56,4 @@ Lesson animations (boats, wind, buoys, right-of-way scenes) are built in code as
 ## Decisions
 - Font: Nunito for display and body.
 - Dark/light mode follows the system setting.
+- Mascot should be a pirats parrot
