@@ -1,0 +1,34 @@
+.page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--space-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.title,
+.heading,
+.text {
+  margin: 0;
+}
+
+.heading {
+  font-size: var(--font-size-h3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.link {
+  color: var(--color-sea);
+}

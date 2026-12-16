@@ -1,4 +1,4 @@
-import type { Course } from './course'
+import type { Course } from './course.ts'
 
 /**
  * Placeholder Route for the sea-chart feature. No exam content (ADR 0002):
