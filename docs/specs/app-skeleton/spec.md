@@ -32,7 +32,7 @@ From the grilling (the user's decisions):
 - **Favicon:** Gemini prompt via `image-prompt`; the user generates the image.
 
 Technical choices (not asked separately, easy to change):
-- Build with Vite; unit tests with Vitest and Testing Library; E2E with Playwright (Chromium, 375px and desktop viewports); ESLint; `tsc --noEmit`.
+- Build with Vite; unit tests with Vitest and Testing Library; E2E with Playwright (Chromium, 375px and desktop viewports); oxlint (the Vite template default, ESLint-compatible rules, much faster); `tsc -b` for the type check.
 - Nunito is self-hosted (no call to Google Fonts): no data sent to third parties, and ready for offline later.
 - Vite `base` is `/sailingbuddy/` so paths work on GitHub Pages.
 
