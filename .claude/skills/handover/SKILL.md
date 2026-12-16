@@ -15,14 +15,14 @@ Write a short, clean list of what the user has to do and test after a feature is
 - The branch diff against `main` (`git diff main...HEAD --stat`, then the relevant files).
 
 ## Output
-Exactly two sections, in German (Swiss spelling), as markdown checkboxes. Nothing else besides one line at the top naming the feature and the spec path.
+Exactly two sections, in English, as markdown checkboxes. Quote UI texts exactly as the app shows them (German). Nothing else besides one line at the top naming the feature and the spec path.
 
-### 1. Manuelle Schritte
-Only actions the user must take themselves and Claude cannot: env vars or secrets, accounts, graphics to generate in Gemini (name the prompt file from `image-prompt`), installing something, deploying, content to supply from the book. Order them as they must be done. Write "Keine." if there are none. Never list things Claude already did.
+### 1. Manual steps
+Only actions the user must take themselves and Claude cannot: env vars or secrets, accounts, graphics to generate in Gemini (name the prompt file from `image-prompt`), installing something, deploying, content to supply from the book. Order them as they must be done. Write "None." if there are none. Never list things Claude already did.
 
-### 2. Manuelle E2E-Tests
+### 2. Manual E2E tests
 - One test per `## Summary` bullet (skip the "Nicht dabei" bullet). Add extra tests only for real risks found in the diff.
-- Each test: **Start** (state, URL, device), **Schritte** (numbered actions), **Erwartet** (what must be seen). Concrete: name buttons and texts as they appear in the UI.
+- Each test: **Start** (state, URL, device), **Steps** (numbered actions), **Expected** (what must be seen). Concrete: name buttons and texts as they appear in the UI.
 - Cover where relevant: light and dark mode, phone width (about 375px), offline after first load, and that animations play, pause and step correctly.
 - For exam content, include a check against the book page cited in the spec.
 - If manual E2E testing is not feasible for this feature (e.g. pure refactor), write that in one line with the reason.

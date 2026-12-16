@@ -5,6 +5,9 @@ Study app (German-language PWA) for the Swiss boat theory exams, Kat. A (Motor) 
 ## Content
 Rules and exam facts must match the user's book. Never invent or "fill in" exam-relevant rules from general knowledge; if the book is missing a detail, ask. Use Swiss German spelling (no ß).
 
+## Language
+Everything is in English: code, identifiers, comments, specs, ADRs, commits, chat. German appears only in text the app shows to its users and in specific sailing terminology (e.g. Kat. A, Steuerbord, Vortritt), in Swiss spelling.
+
 ## Graphics
 Never generate illustrative graphics yourself (no hand-drawn decorative SVG, no image files). When a graphic is needed, use the `image-prompt` skill to write a prompt for Gemini, following `docs/branding.md`. Simple functional UI glyphs and the lesson animations (boats, wind, buoys, built as SVG in code) are written in code.
 
