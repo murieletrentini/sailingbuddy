@@ -1,5 +1,5 @@
 # Favicon (app symbol)
-Status: not generated
+Status: generated (public/favicon.png)
 Used for: browser tab icon of the app skeleton; later the base for the app icon
 Gemini settings: aspect ratio 1:1; reference image: none
 
