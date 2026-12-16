@@ -4,7 +4,7 @@ import { placeholderCourse } from '../src/content/placeholderCourse.ts'
 
 /** Answers the question on screen, right or wrong, and moves on. */
 async function answerQuestion(page: Page, lessonId: string, right: boolean) {
-  await expect(page.getByRole('button', { name: 'Antwort A', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /^Antwort A/ })).toBeEnabled()
   const text = await page.getByRole('heading', { level: 1, name: /^Platzhalterfrage/ }).innerText()
   const question = findLesson(placeholderCourse, lessonId)!.questions.find((q) => q.text === text)!
   const index = right ? question.correct : (question.correct + 1) % question.answers.length

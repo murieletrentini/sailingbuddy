@@ -21,6 +21,11 @@ describe('placeholder course', () => {
     }
   })
 
+  it('labels the right answer, so the placeholders can be tested by hand', () => {
+    const first = placeholderCourse.chapters[0].lessons[0].questions[0]
+    expect(first.answers.filter((a) => a.endsWith('(richtig)'))).toEqual([first.answers[first.correct]])
+  })
+
   it('keeps question ids unique', () => {
     const ids = placeholderCourse.chapters.flatMap((c) => c.lessons.flatMap((l) => l.questions.map((q) => q.id)))
     expect(new Set(ids).size).toBe(ids.length)

@@ -15,12 +15,16 @@ export const placeholderCourse: Course = {
       return {
         id,
         title: `Lektion ${id}`,
-        questions: [1, 2, 3].map((n) => ({
-          id: `${id}-${n}`,
-          text: `Platzhalterfrage ${n} zu Lektion ${id}`,
-          answers: ['Antwort A', 'Antwort B', 'Antwort C'],
-          correct: (n + l) % 3,
-        })),
+        questions: [1, 2, 3].map((n) => {
+          const correct = (n + l) % 3
+          return {
+            id: `${id}-${n}`,
+            text: `Platzhalterfrage ${n} zu Lektion ${id}`,
+            // The right answer is labelled, so the flows can be tested by hand.
+            answers: ['A', 'B', 'C'].map((x, i) => (i === correct ? `Antwort ${x} (richtig)` : `Antwort ${x}`)),
+            correct,
+          }
+        }),
       }
     }),
   })),
