@@ -1,6 +1,6 @@
 # Sea chart (Seekarte)
 
-Status: needs-info
+Status: ready-for-agent
 Branch: `feat/sea-chart`
 
 ## Summary
@@ -38,6 +38,7 @@ From the grilling (the user's decisions):
 - **Hidden developer page:** time jump by days and progress reset. Not linked from the app.
 - **Showcase removed** rather than moved: the building blocks now live on real screens.
 - **Chart art:** one generic Gemini background for all chapters (prompt via `image-prompt`); per-chapter art comes with the real chapters.
+- **Theme switch** moves from the showcase to the chart header.
 - **After a lesson:** back on the chart, the boat animates from the finished buoy to the next one.
 - **Route end:** the Weiter card shows a calm «Alle Lektionen geschafft» note.
 - **Locked buoy:** tapping shows a short hint naming the lesson to finish first.
@@ -52,7 +53,7 @@ Technical choices (not asked separately, easy to change):
 ## Behaviour
 
 ### Seekarte (start screen, `#/`)
-- Header: wordmark, chip «Kat. D».
+- Header: wordmark, chip «Kat. D», and the theme switch (light/dark, choice remembered on the device).
 - Review banner (only when at least one lesson is due): «1 Lektion zum Wiederholen» / «N Lektionen zum Wiederholen». Tapping starts the review run.
 - Chart: one chapter's stretch, titled with the chapter (e.g. «Kapitel 2»). Background image (or fallback colour); a dashed route with one buoy per lesson, labelled with the lesson number.
 - Opens on the boat's chapter. Swipe left/right or tap previous/next buttons to change chapter. Next is not offered past the boat's chapter. When everything is finished, all chapters are reachable.
@@ -103,7 +104,7 @@ Technical choices (not asked separately, easy to change):
 - The user generates the image and adds it to the repo (handover manual step).
 
 ### Showcase removal
-- The showcase page, its palette component and its E2E test are removed. The building blocks (Button, Card, Chip, Feedback, Wordmark, ThemeSwitch) and the design tokens stay.
+- The showcase page, its palette component and its E2E test are removed. The building blocks (Button, Card, Chip, Feedback, Wordmark, ThemeSwitch) and the design tokens stay; the ThemeSwitch moves to the chart header.
 
 ## Tests
 
@@ -119,4 +120,4 @@ Manual (handover): the look of the chart and buoys in light and dark, the boat a
 
 ## Open questions
 
-- The theme switch lived on the showcase. Where should it go now: in the chart header, on the developer page, or dropped (the app follows the system setting)?
+None.
