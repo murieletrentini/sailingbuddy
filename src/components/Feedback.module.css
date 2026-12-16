@@ -1,0 +1,27 @@
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-m);
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+
+.feedback[data-variant='correct'] {
+  color: var(--color-correct);
+}
+
+.feedback[data-variant='tryAgain'] {
+  color: var(--color-try-again);
+}
+
+.text {
+  color: var(--color-ink);
+}
+
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
