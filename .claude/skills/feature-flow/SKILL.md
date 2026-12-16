@@ -1,0 +1,49 @@
+---
+name: feature-flow
+description: "Run one Sailingbuddy feature end to end: grill the idea, agree a short bullet plan, write the spec, implement it, and hand over manual steps and manual E2E tests. Use when the user starts a new feature with /feature-flow."
+argument-hint: "The feature idea, e.g. 'Vortritt-Lektion mit Animation'"
+user-invocable: true
+disable-model-invocation: true
+---
+
+# feature-flow
+
+Run the feature described in $ARGUMENTS through the steps below, in order. Do not skip a gate. The plugin skills (`mattpocock-skills`) do the heavy lifting; this skill decides the order and the rules between them.
+
+If the plugin skills are missing, stop and tell the user to install `mattpocock-skills@claude-plugins-official` and run `setup-matt-pocock-skills`. If `docs/agents/issue-tracker.md` is missing, tell them to run the setup skill.
+
+## 0. Branch
+- Check `git status` is clean and you are on an up-to-date `main` (`git switch main`, `git pull`). If not, stop and say what is in the way.
+- Create `feat/<short-name>` (or `fix/` / `chore/`) from `main`.
+
+## 1. Grill
+- Call the Skill tool with `grill-with-docs`. Let it run until its question frontier is empty.
+- Exam content (rules, signals, lights, buoys, laws): ask the user for the book page (text, photo or PDF) before or during grilling. Never fill gaps from general knowledge (CLAUDE.md content rule). Note page numbers.
+- Glossary terms are in German (Swiss spelling), as the app uses them.
+
+## 2. Bullet plan (the gate)
+Write the plan in chat only. Do not save it to a file. Rules:
+- 5 to 10 bullets. Each is one user-visible behaviour or one decision.
+- One bullet starts with "Nicht dabei:" and names what is out of scope.
+- No file names, code or library versions.
+- Each bullet must be checkable by a person at the end; it becomes a manual E2E test.
+- More than 10 bullets or more than about a day of work: propose a split into two features and plan only the first.
+
+End with one question: "Passt das so? Dann schreibe ich die Spec." Wait for an explicit yes. On changes, revise and ask again.
+
+## 3. Spec
+- Call the Skill tool with `to-spec`. Tell it to put the approved bullets, verbatim, as a `## Summary` section at the very top of the spec, and to cite book pages for exam content.
+- The spec goes to `docs/specs/<feature-slug>/spec.md`, as `docs/agents/issue-tracker.md` describes. It is the single source of truth: do not keep the bullet plan anywhere else.
+- Commit the spec on the feature branch with the `conventional-commit` skill (`docs(spec): ...`).
+- Show the user the spec path and ask them to skim it. Continue when they say go.
+
+## 4. Implement
+- Call the Skill tool with `implement`, passing the spec file path as the reference.
+- TDD the logic (rule engines, scoring, progress) and the scene data. Animation motion is checked manually in step 5, not by tests.
+- Commits go through the `conventional-commit` skill and follow `CLAUDE.md`: no co-author or attribution trailer, never on `main`.
+
+## 5. Handover
+Call the Skill tool with `handover`, passing the spec path.
+
+## 6. Pull request
+Ask the user before pushing. On yes: push the branch and `gh pr create` with the handover lists as the PR body plus a link to the spec file. Never merge without the user's go-ahead.

@@ -12,8 +12,8 @@ Commit the current work as one or more small commits. $ARGUMENTS
 - If there is nothing to commit, say so.
 
 ## 2. Split into small commits
-- Commit often. One logical change per commit: a finished task from `tasks.md`, one fix, one doc update.
-- If the diff mixes unrelated changes, make separate commits. Spec artifacts (`spec.md`, `plan.md`, `tasks.md`) each get their own `docs` commit.
+- Commit often. One logical change per commit: one finished piece of work, one fix, one doc update.
+- If the diff mixes unrelated changes, make separate commits.
 - Stage explicit paths (`git add path1 path2`), not `git add -A`. Never stage secrets (`.env`, keys, tokens) or build output; warn the user if you see them.
 
 ## 3. Write the message (Conventional Commits)
