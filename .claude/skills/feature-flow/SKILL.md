@@ -33,7 +33,7 @@ End with one question: "Passt das so? Dann schreibe ich die Spec." Wait for an e
 
 ## 3. Spec
 - Call the Skill tool with `to-spec`. Tell it to put the approved bullets, verbatim, as a `## Summary` section at the very top of the spec, and to cite book pages for exam content.
-- The spec goes where `docs/agents/issue-tracker.md` says (local markdown). It is the single source of truth: do not keep the bullet plan anywhere else.
+- The spec goes to `docs/specs/<feature-slug>/spec.md`, as `docs/agents/issue-tracker.md` describes. It is the single source of truth: do not keep the bullet plan anywhere else.
 - Commit the spec on the feature branch with the `conventional-commit` skill (`docs(spec): ...`).
 - Show the user the spec path and ask them to skim it. Continue when they say go.
 
