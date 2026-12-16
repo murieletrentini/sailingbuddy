@@ -11,6 +11,20 @@ Never generate illustrative graphics yourself (no hand-drawn decorative SVG, no 
 ## Feature workflow
 Every feature runs through `/feature-flow <idea>`: grill (`grill-with-docs`) → bullet plan in chat, approved by the user → spec (`to-spec`, local markdown, the approved bullets become its `## Summary`) → `implement` → `handover` (1. manual steps, 2. manual E2E tests). The spec is the single source of truth; don't keep the plan anywhere else. The plugin skills come from `mattpocock-skills`; don't edit them, customise via the project skills in `.claude/skills/`. Where plugin skills commit, the git rules below still apply.
 
+## Agent skills
+
+### Issue tracker
+
+Local markdown: each feature's spec and tickets live in `docs/specs/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in ticket files. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Git workflow
 - One feature branch per piece of work, named like `feat/short-name` or `chore/short-name`.
 - Before starting new work, make sure you are on an up-to-date `main` with a clean working tree, then branch from it.
