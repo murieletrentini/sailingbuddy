@@ -76,7 +76,6 @@ export function SeaChart({ course, progress, today, storage, sailFrom, onOpenLes
       <header className={styles.header}>
         <Wordmark as="h1" />
         <Chip>Kat. D</Chip>
-        <span className={styles.spacer} />
         <ThemeSwitch storage={storage} />
       </header>
 
