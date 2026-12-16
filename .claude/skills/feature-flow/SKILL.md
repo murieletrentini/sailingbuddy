@@ -20,6 +20,7 @@ If the plugin skills are missing, stop and tell the user to install `mattpocock-
 
 ## 1. Grill
 - Call the Skill tool with `grilling`. Let it run until its question frontier is empty.
+- Put every grilling question to the user with the `AskUserQuestion` tool, not as text in chat. Up to 4 questions per call; a round with more takes several calls in a row. Each question gets 2 to 4 concrete options with a short description of the trade-off; the user can always answer with "Other". Mark no option as recommended and give no recommended answer: the decisions are the user's. Use `multiSelect` when choices can combine.
 - When a domain term or a hard-to-reverse decision comes up, call the Skill tool with `domain-modeling` to record it in `GLOSSARY.md` or `docs/adr/`.
 - Exam content (rules, signals, lights, buoys, laws): ask the user for the book page (text, photo or PDF) before or during grilling. Never fill gaps from general knowledge (CLAUDE.md content rule). Note page numbers.
 - Glossary terms are in German (Swiss spelling), as the app uses them.
