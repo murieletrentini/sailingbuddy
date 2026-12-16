@@ -1,94 +1,94 @@
-# App-Skelett
+# App skeleton
 
 Status: ready-for-agent
 Branch: `feat/app-skeleton`
 
 ## Summary
 
-- Die Startseite ist ein Branding-Showcase: Wortmarke «Sailingbuddy», alle Farben mit Namen und Hex-Code, Nunito-Typografie mit einem langen deutschen Kompositum, das sauber umbricht.
-- Der Showcase zeigt UI-Beispiele: Buttons, eine Karte, ein Chip und die Feedback-Stile für «richtig» und «nochmals versuchen» (ohne Rot).
-- Die UI-Beispiele sind wiederverwendbare Bausteine, die spätere Features direkt nutzen, keine Einwegkopien.
-- Hell/Dunkel folgt beim ersten Besuch dem System. Ein Schalter auf der Seite wechselt den Modus, und die Wahl bleibt auf dem Gerät gespeichert.
-- Phone first: Bei etwa 375px Breite ist alles lesbar und nichts scrollt seitlich. Auf dem Laptop sieht es ebenfalls sauber aus.
-- Jeder Pull Request zeigt in GitHub Checks für Build, Lint/Typen, Unit-Tests und Browser-Tests. Ist ein Check rot, wird nicht gemergt.
-- Jeder Merge auf `main` wird automatisch auf GitHub Pages veröffentlicht (Standard-Adresse auf github.io).
-- Favicon: Ich schreibe einen Gemini-Prompt für das Segelboot-Symbol. Du generierst das Bild, danach erscheint es im Browser-Tab.
-- Nicht dabei: Navigation, Einstellungen, Wahl Kat. A/D, Lektionen und Quiz, Offline/Installierbarkeit, Konten/Sync, Maskottchen.
+- The start page is a branding showcase: the «Sailingbuddy» wordmark, every colour with its name and hex code, and Nunito typography including a long German compound word that wraps cleanly.
+- The showcase shows UI samples: buttons, a card, a chip, and the feedback styles for "correct" and "try again" (no red).
+- The UI samples are reusable building blocks that later features use directly, not one-off copies.
+- Light/dark follows the system on the first visit. A switch on the page toggles the mode, and the choice is remembered on the device.
+- Phone first: at about 375px width everything is readable and nothing scrolls sideways. It also looks clean on a laptop.
+- Every pull request shows GitHub checks for build, lint/types, unit tests and browser tests. If a check is red, the PR is not merged.
+- Every merge to `main` is published automatically to GitHub Pages (default github.io address).
+- Favicon: Claude writes a Gemini prompt for the sailboat symbol. The user generates the image, after which it shows in the browser tab.
+- Out of scope: navigation, settings, Kat. A/D choice, lessons and quizzes, offline/installable, accounts/sync, mascot.
 
-## Entscheidungen
+## Decisions
 
-Aus dem Grilling (Entscheide des Users):
-- **Stack:** React + TypeScript, Paketmanager pnpm. Siehe [ADR 0001](../../adr/0001-client-only-static-app.md).
-- **Kein Backend:** Fortschritt und Einstellungen nur auf dem Gerät. Speicherzugriff läuft über ein einziges kleines Modul, damit Sync später ein eigenes Feature sein kann (ADR 0001).
-- **Normale Website:** nicht installierbar, kein Offline-Modus. Kommt als eigenes Feature.
-- **Hosting:** GitHub Pages, Standard-Adresse `<user>.github.io/sailingbuddy`, Deploy automatisch bei jedem Merge auf `main`.
-- **Geräte:** Phone first (~375px), Laptop sauber.
-- **Sprache:** nur Deutsch (Schweizer Schreibweise), Texte direkt im Code, keine Übersetzungsschicht.
-- **Kat. A / D:** nicht im Skelett.
-- **Showcase:** liegt vorerst auf der Startadresse. Sobald der erste echte Screen kommt, zieht er auf eine versteckte Seite (z.B. `/styleguide`) und bleibt dort als Referenz.
-- **Hell/Dunkel:** Schalter auf der Seite, Wahl wird gemerkt. Ohne gespeicherte Wahl gilt die Systemeinstellung.
-- **Wiederverwendbarkeit (DRY):** UI-Beispiele sind die echten App-Bausteine, keine Demo-Kopien. Farben, Schrift, Abstände und Radien sind einmal als Design-Tokens definiert; Bausteine und Showcase lesen nur daraus.
-- **Tests:** Unit-Tests, Browser-E2E-Tests, Lint und Typprüfung. Alle laufen bei jedem PR in GitHub; ein roter Check blockiert den Merge.
-- **Favicon:** Gemini-Prompt via `image-prompt`, Bild erzeugt der User.
+From the grilling (the user's decisions):
+- **Stack:** React + TypeScript, package manager pnpm. See [ADR 0001](../../adr/0001-client-only-static-app.md).
+- **No backend:** progress and preferences live on the device only. All storage access goes through one small module so that sync can be its own feature later (ADR 0001).
+- **Plain website:** not installable, no offline mode. That comes as its own feature.
+- **Hosting:** GitHub Pages at the default address `<user>.github.io/sailingbuddy`, deployed automatically on every merge to `main`.
+- **Devices:** phone first (~375px), clean on a laptop.
+- **Language:** the app's UI is German only (Swiss spelling), texts written directly in the code, no translation layer. Code, identifiers and comments are English.
+- **Kat. A / D:** not in the skeleton.
+- **Showcase:** lives at the start address for now. When the first real screen arrives, it moves to a hidden page (e.g. `/styleguide`) and stays there as a reference.
+- **Light/dark:** switch on the page, choice remembered. Without a stored choice, the system setting applies.
+- **Reusability (DRY):** the UI samples are the real app building blocks, not demo copies. Colours, font, spacing and radii are defined once as design tokens; the building blocks and the showcase only read from them.
+- **Tests:** unit tests, browser E2E tests, lint and type check. All run on every PR in GitHub; a red check blocks the merge.
+- **Favicon:** Gemini prompt via `image-prompt`; the user generates the image.
 
-Technische Wahl (ohne eigene Rückfrage, leicht änderbar):
-- Build mit Vite; Unit-Tests mit Vitest und Testing Library; E2E mit Playwright (Chromium, Viewport 375px und Desktop); ESLint; `tsc --noEmit`.
-- Nunito wird selbst gehostet (kein Aufruf zu Google Fonts): keine Daten an Dritte, und später offline-tauglich.
-- Vite-`base` ist `/sailingbuddy/`, damit Pfade auf GitHub Pages stimmen.
+Technical choices (not asked separately, easy to change):
+- Build with Vite; unit tests with Vitest and Testing Library; E2E with Playwright (Chromium, 375px and desktop viewports); ESLint; `tsc --noEmit`.
+- Nunito is self-hosted (no call to Google Fonts): no data sent to third parties, and ready for offline later.
+- Vite `base` is `/sailingbuddy/` so paths work on GitHub Pages.
 
-## Verhalten
+## Behaviour
 
-### Design-Tokens
-- Alle Farben aus der Tabelle in `docs/branding.md` (Sea, Sea soft, Sail, Sail soft, Background, Surface, Ink, Correct, Try again), je mit Hell- und Dunkel-Wert, als CSS-Variablen.
-- Schrift Nunito für Titel und Text, Grundgrösse mindestens 16px.
-- Die Token-Liste ist zugleich die Datenquelle für die Farbpalette im Showcase (eine Quelle, keine Doppelpflege).
+### Design tokens
+- Every colour from the table in `docs/branding.md` (Sea, Sea soft, Sail, Sail soft, Background, Surface, Ink, Correct, Try again), each with its light and dark value, as CSS variables.
+- Nunito for headings and body, base size at least 16px.
+- The token list is also the data source for the colour palette in the showcase (one source, no double maintenance).
 
-### Bausteine (wiederverwendbar)
-- **Wortmarke:** «Sailingbuddy» in Nunito, ein Wort, gemischte Schreibweise.
-- **Button:** Varianten primär (Sea) und sekundär; keine fixen Breiten, Text darf umbrechen; gut sichtbarer Fokus-Zustand.
-- **Karte:** Fläche (Surface) mit Inhalt.
-- **Chip:** kleines Label auf Sea soft.
-- **Feedback:** Variante «richtig» (Correct) und «nochmals versuchen» (Try again). Farbe ist nie das einzige Signal: jede Variante hat zusätzlich ein Symbol und einen Text. Kein Rot.
-- **Hell/Dunkel-Schalter:** zeigt den aktuellen Modus und wechselt ihn.
+### Building blocks (reusable)
+- **Wordmark:** «Sailingbuddy» in Nunito, one word, mixed case.
+- **Button:** primary (Sea) and secondary variants; no fixed widths, label may wrap; clearly visible focus state.
+- **Card:** surface (Surface) holding content.
+- **Chip:** small label on Sea soft.
+- **Feedback:** variants "correct" (Correct) and "try again" (Try again). Colour is never the only signal: each variant also has an icon and a text. No red.
+- **Theme switch:** shows the current mode and toggles it.
 
-### Showcase-Seite (Startadresse)
-Reihenfolge von oben nach unten:
-1. Wortmarke und Hell/Dunkel-Schalter.
-2. Farbpalette: jede Farbe als Feld mit Name und Hex-Code des aktuellen Modus.
-3. Typografie: Titelstufen und Fliesstext, dazu ein langes Kompositum (z.B. «Schifffahrtsprüfungsvorbereitung»), das in einer schmalen Spalte sauber umbricht.
-4. UI-Beispiele: primärer und sekundärer Button, eine Karte mit Chip, beide Feedback-Stile.
+### Showcase page (start address)
+Top to bottom:
+1. Wordmark and theme switch.
+2. Colour palette: each colour as a swatch with name and the hex code of the current mode.
+3. Typography: heading levels and body text, plus a long compound word (e.g. «Schifffahrtsprüfungsvorbereitung») that wraps cleanly in a narrow column.
+4. UI samples: primary and secondary button, a card with a chip, both feedback styles.
 
-Keine Prüfungsinhalte auf der Seite (keine Regeln, Signale, Lichter). Beispieltexte sind neutral.
+No exam content on the page (no rules, signals, lights). Sample texts are neutral German UI text, e.g. «Richtig» and «Nochmals versuchen» for the feedback styles, «Hell» / «Dunkel» for the theme switch.
 
-### Hell/Dunkel
-- Erster Besuch ohne gespeicherte Wahl: Modus folgt `prefers-color-scheme`.
-- Schalter: wechselt sofort, speichert die Wahl im Gerätespeicher-Modul.
-- Nach Neuladen: gespeicherte Wahl gilt, auch wenn das System anders eingestellt ist.
-- Kein Aufblitzen des falschen Modus beim Laden.
-- Ist der Speicher nicht verfügbar (z.B. privater Modus), funktioniert der Schalter für die Sitzung und die App stürzt nicht ab.
+### Light/dark
+- First visit without a stored choice: mode follows `prefers-color-scheme`.
+- Switch: changes immediately and stores the choice through the device-storage module.
+- After a reload: the stored choice wins, even if the system is set differently.
+- No flash of the wrong mode while loading.
+- If storage is unavailable (e.g. private mode), the switch still works for the session and the app does not crash.
 
 ### Layout
-- Bei 375px Breite: kein seitliches Scrollen, alles lesbar.
-- Auf breiten Bildschirmen: Inhalt in einer lesbaren, zentrierten Spalte.
+- At 375px width: no sideways scrolling, everything readable.
+- On wide screens: content in a readable, centred column.
 
 ### Favicon
-- Ein Prompt für das Segelboot-Symbol wird mit dem `image-prompt`-Skill geschrieben (nach `docs/branding.md`: ein Segel, ein Rumpf, eine Wellenlinie).
-- Die App bindet das Favicon ein, sobald die Bilddatei geliefert ist. Bis dahin ist die Einbindung vorbereitet (manueller Schritt in der Übergabe).
+- A prompt for the sailboat symbol is written with the `image-prompt` skill (per `docs/branding.md`: one sail, one hull, one wave line).
+- The app references the favicon; it shows once the image file is supplied. Until then the reference is in place (manual step in the handover).
 
-### CI und Deploy
-- Workflow bei jedem PR: Installieren, Lint, Typprüfung, Unit-Tests, Build, E2E-Tests.
-- Workflow bei Push auf `main`: Build und Veröffentlichung auf GitHub Pages.
-- Manuelle Schritte (User): GitHub Pages auf «GitHub Actions» als Quelle stellen; Branch-Schutz für `main` mit den PR-Checks als Pflicht einrichten.
+### CI and deploy
+- Workflow on every PR: install, lint, type check, unit tests, build, E2E tests.
+- Workflow on push to `main`: build and publish to GitHub Pages.
+- Manual steps for the user: set GitHub Pages source to "GitHub Actions"; add branch protection on `main` requiring the PR checks.
 
 ## Tests
 
-Automatisch:
-- Unit: Gerätespeicher-Modul (lesen, schreiben, Fallback ohne Speicher); Auflösung des Modus (gespeicherte Wahl vor System); Bausteine rendern ihre Varianten mit Text und Symbol (Feedback nicht nur über Farbe).
-- Unit: Farbpalette im Showcase listet genau die Tokens aus der Token-Liste.
-- E2E: Startseite lädt mit Wortmarke, allen Farben und UI-Beispielen; Schalter wechselt den Modus und die Wahl übersteht ein Neuladen; bei 375px kein seitliches Scrollen.
+Automated:
+- Unit: device-storage module (read, write, fallback without storage); mode resolution (stored choice before system); building blocks render their variants with text and icon (feedback not by colour alone).
+- Unit: the showcase palette lists exactly the tokens from the token list.
+- E2E: start page loads with wordmark, all colours and UI samples; the switch toggles the mode and the choice survives a reload; no sideways scrolling at 375px.
 
-Manuell (Übergabe): Optik in Hell und Dunkel, Umbruch des Kompositums, Favicon im Tab, Live-Seite auf GitHub Pages nach dem Merge, roter Check blockiert den Merge.
+Manual (handover): look in light and dark, wrapping of the compound word, favicon in the tab, live site on GitHub Pages after the merge, a red check blocks the merge.
 
-## Offene Fragen
+## Open questions
 
-Keine.
+None.
