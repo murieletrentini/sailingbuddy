@@ -1,0 +1,9 @@
+.chip {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-m);
+  border-radius: var(--radius-pill);
+  background: var(--color-sea-soft);
+  color: var(--color-ink);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+}

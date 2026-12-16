@@ -9,3 +9,6 @@ export function resolveTheme(stored: string | null, { systemPrefersDark }: { sys
   if (isTheme(stored)) return stored
   return systemPrefersDark ? 'dark' : 'light'
 }
+
+/** Device-storage key for the user's light/dark choice. */
+export const THEME_STORAGE_KEY = 'sailingbuddy.theme'
