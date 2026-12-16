@@ -3,7 +3,7 @@
 Study app (German-language PWA) for the Swiss boat theory exams, Kat. A (Motor) and Kat. D (Segel). Turns the user's exam book into animated lessons and quizzes. See `docs/branding.md` for look and tone.
 
 ## Content
-Rules and exam facts must match the user's book. Never invent or "fill in" exam-relevant rules from general knowledge; if the book is missing a detail, ask. Use Swiss German spelling (no ß).
+Rules and exam facts must match the user's book (VKS «Gute Fahrt auf schweizerischen Gewässern», 15th edition, 2025). Write everything in our own words: never copy the book's text, figures or tables, or the official exam questions, into the repo or app (the repo and site are public; see ADR 0002). Never invent or "fill in" exam-relevant rules from general knowledge; if the book is missing a detail, ask. Use Swiss German spelling (no ß).
 
 ## Language
 Everything is in English: code, identifiers, comments, specs, ADRs, commits, chat. German appears only in text the app shows to its users and in specific sailing terminology (e.g. Kat. A, Steuerbord, Vortritt), in Swiss spelling.
