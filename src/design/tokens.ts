@@ -1,6 +1,6 @@
 /**
  * Design tokens: the single source for colours, type, spacing and radii
- * (values from docs/branding.md). Components and the showcase read only
+ * (values from docs/branding.md). Components read only
  * from here, via the CSS variables that tokensCss() emits.
  */
 
