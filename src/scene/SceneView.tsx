@@ -90,19 +90,22 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
   const cls = givesWay ? styles.givesWay : undefined
   const end = points[points.length - 1]
   const start = points[0]
+  // Above the boat, unless the boat runs along the top edge.
+  const labelOffset = Math.min(...points.map((p) => p.y)) < 14 && Math.max(...points.map((p) => p.y)) < 80 ? 9 : -6
 
   if (still) {
-    // Reduced motion or a Frage: the start position, a faded end position and the track between them.
+    // Reduced motion or a Frage: a faded boat where it came from, the track, and the boat where it is now.
+    const before = points[points.length - 2]
     return (
       <g className={cls}>
         <path className={styles.track} d={d} />
-        <g className={styles.ghost} transform={`translate(${end.x},${end.y}) rotate(${angle(points[points.length - 2], end)})`}>
+        <g className={styles.ghost} transform={`translate(${start.x},${start.y}) rotate(${angle(start, points[1])})`}>
           <Glyph boat={boat} />
         </g>
-        <g transform={`translate(${start.x},${start.y}) rotate(${angle(start, points[1])})`}>
+        <g transform={`translate(${end.x},${end.y}) rotate(${angle(before, end)})`}>
           <Glyph boat={boat} />
         </g>
-        <text className={styles.label} x={start.x} y={start.y + 9}>
+        <text className={styles.label} x={Math.min(88, Math.max(12, end.x))} y={end.y + labelOffset}>
           {label}
         </text>
       </g>
@@ -116,9 +119,12 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
         <Glyph boat={boat} />
         <animateMotion dur={`${DURATION}s`} repeatCount="indefinite" rotate="auto" path={d} />
       </g>
-      <text className={styles.label} x={start.x} y={start.y + 9}>
-        {label}
-      </text>
+      <g>
+        <text className={styles.label} y={labelOffset}>
+          {label}
+        </text>
+        <animateMotion dur={`${DURATION}s`} repeatCount="indefinite" path={d} />
+      </g>
     </g>
   )
 }
