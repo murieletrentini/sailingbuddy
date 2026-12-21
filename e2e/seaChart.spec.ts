@@ -1,22 +1,36 @@
 import { expect, test, type Page } from '@playwright/test'
+import { course } from '../src/content/course.data.ts'
 import { findLesson } from '../src/content/course.ts'
-import { placeholderCourse } from '../src/content/placeholderCourse.ts'
+
+const first = findLesson(course, '1.1')!
+const second = findLesson(course, '1.2')!
+const steps = first.steps!.length
+const questions = first.questions.length
 
 /** Answers the question on screen, right or wrong, and moves on. */
-async function answerQuestion(page: Page, lessonId: string, right: boolean) {
-  await expect(page.getByRole('button', { name: /^Antwort A/ })).toBeEnabled()
-  const text = await page.getByRole('heading', { level: 1, name: /^Platzhalterfrage/ }).innerText()
-  const question = findLesson(placeholderCourse, lessonId)!.questions.find((q) => q.text === text)!
+async function answerQuestion(page: Page, right: boolean) {
+  await expect(page.getByText(/· Frage \d+ von/)).toBeVisible()
+  const text = await page.getByRole('heading', { level: 1 }).innerText()
+  const question = first.questions.find((q) => q.text === text)!
   const index = right ? question.correct : (question.correct + 1) % question.answers.length
   await page.getByRole('button', { name: question.answers[index], exact: true }).click()
   await expect(page.getByRole('status')).toHaveText(right ? 'Richtig' : /Nochmals versuchen/)
   await page.getByRole('button', { name: 'Weiter' }).click()
+  return question
 }
 
-async function finishLesson(page: Page, lessonId: string) {
+async function readSteps(page: Page) {
+  for (let i = 1; i <= steps; i++) {
+    await expect(page.getByText(`Schritt ${i} von ${steps}`)).toBeVisible()
+    await page.getByRole('button', { name: 'Weiter' }).click()
+  }
+}
+
+async function finishLesson(page: Page) {
   await page.getByRole('button', { name: 'Weiter' }).click()
-  for (let i = 0; i < 3; i++) await answerQuestion(page, lessonId, true)
-  await expect(page.getByRole('heading', { level: 2, name: /^Kapitel/ })).toBeVisible()
+  await readSteps(page)
+  for (let i = 0; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByRole('heading', { level: 2, name: 'Fahrregeln' })).toBeVisible()
 }
 
 async function jumpDays(page: Page, days: 1 | 3 | 7) {
@@ -25,53 +39,69 @@ async function jumpDays(page: Page, days: 1 | 3 | 7) {
   await page.getByRole('link', { name: 'Zur Seekarte' }).click()
 }
 
-test('the start screen is the Seekarte with the first lesson open', async ({ page }) => {
+const buoy = (title: string, state: string) => ({ name: `${title}, ${state}` })
+
+test('the start screen is the Seekarte with the Fahrregeln first', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { level: 1, name: 'Sailingbuddy' })).toBeVisible()
   await expect(page.getByText('Kat. D')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Kapitel 1' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Lektion 1.1, nächste Lektion' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Lektion 1.2, gesperrt' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fahrregeln' })).toBeVisible()
+  await expect(page.getByRole('button', buoy(first.title, 'nächste Lektion'))).toBeVisible()
+  await expect(page.getByRole('button', buoy(second.title, 'gesperrt'))).toBeVisible()
 })
 
 test('a locked buoy explains what to do first', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('button', { name: 'Lektion 1.2, gesperrt' }).click()
+  await page.getByRole('button', buoy(second.title, 'gesperrt')).click()
   await expect(page.getByRole('status')).toHaveText('Zuerst Lektion 1.1 abschliessen')
 })
 
-test('a wrong answer comes again until the lesson is all right', async ({ page }) => {
+test('a lesson shows its Schritte, then a wrong answer comes again until all are right', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Weiter' }).click()
-  await answerQuestion(page, '1.1', false)
-  await expect(page.getByText('Frage 2 von 3')).toBeVisible()
-  await answerQuestion(page, '1.1', true)
-  await answerQuestion(page, '1.1', true)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Platzhalterfrage 1 zu Lektion 1.1')
-  await answerQuestion(page, '1.1', true)
+  await readSteps(page)
+  const missed = await answerQuestion(page, false)
+  await expect(page.getByText(`Frage 2 von ${questions}`)).toBeVisible()
+  for (let i = 1; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(missed.text)
+  await answerQuestion(page, true)
 
-  await expect(page.getByRole('button', { name: 'Lektion 1.1, abgeschlossen' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Lektion 1.2, nächste Lektion' })).toBeVisible()
+  await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
+  await expect(page.getByRole('button', buoy(second.title, 'nächste Lektion'))).toBeVisible()
+})
+
+test('the feedback names the source in the book', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await readSteps(page)
+  await page.getByRole('button', { name: first.questions[0].answers[first.questions[0].correct], exact: true }).click()
+  await expect(page.getByText(/^Quelle im Buch: Ziff\. 419\.4, S\. \d+$/)).toBeVisible()
 })
 
 test('an unfinished lesson resumes after a reload', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Weiter' }).click()
-  await answerQuestion(page, '1.1', true)
+  await readSteps(page)
+  await answerQuestion(page, true)
   await page.reload()
-  await expect(page.getByText('Frage 2 von 3')).toBeVisible()
+  await expect(page.getByText(`Frage 2 von ${questions}`)).toBeVisible()
 })
 
-test('the time jump brings the review, and a wrong answer sends it back to round 1', async ({ page }) => {
+test('the time jump brings the review, and a wrong answer shows its Schritt and sends it back to round 1', async ({ page }) => {
   await page.goto('./')
-  await finishLesson(page, '1.1')
+  await finishLesson(page)
   await expect(page.getByRole('button', { name: /zum Wiederholen$/ })).toHaveCount(0)
 
   await jumpDays(page, 1)
-  await expect(page.getByRole('button', { name: 'Lektion 1.1, zum Wiederholen' })).toBeVisible()
+  await expect(page.getByRole('button', buoy(first.title, 'zum Wiederholen'))).toBeVisible()
   await page.getByRole('button', { name: '1 Lektion zum Wiederholen' }).click()
-  await answerQuestion(page, '1.1', false)
-  for (let i = 0; i < 3; i++) await answerQuestion(page, '1.1', true)
+  await expect(page.getByText(/· Frage 1 von/)).toBeVisible()
+  await answerQuestion(page, false)
+  await expect(page.getByText('Nochmals nachlesen')).toBeVisible()
+  // Frage 1.1-q1 tests the Güterschiff Fakt, taught in the second Schritt
+  await expect(page.getByText(first.steps![1].text)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  for (let i = 0; i < questions; i++) await answerQuestion(page, true)
   await expect(page.getByRole('heading', { name: 'Lektion 1.1 wiederholt' })).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('button', { name: /zum Wiederholen$/ })).toHaveCount(0)
@@ -82,24 +112,24 @@ test('the time jump brings the review, and a wrong answer sends it back to round
 
 test('three passed rounds make a lesson sicher', async ({ page }) => {
   await page.goto('./')
-  await finishLesson(page, '1.1')
+  await finishLesson(page)
   for (const days of [1, 3, 7] as const) {
     await jumpDays(page, days)
     await page.getByRole('button', { name: '1 Lektion zum Wiederholen' }).click()
-    for (let i = 0; i < 3; i++) await answerQuestion(page, '1.1', true)
+    for (let i = 0; i < questions; i++) await answerQuestion(page, true)
     await page.getByRole('button', { name: 'Weiter' }).click()
   }
-  await expect(page.getByRole('button', { name: 'Lektion 1.1, sicher' })).toBeVisible()
+  await expect(page.getByRole('button', buoy(first.title, 'sicher'))).toBeVisible()
 })
 
 test('progress can be reset on the developer page', async ({ page }) => {
   await page.goto('./')
-  await finishLesson(page, '1.1')
+  await finishLesson(page)
   await page.goto('./#/dev')
   await page.getByRole('button', { name: 'Fortschritt löschen' }).click()
   await page.getByRole('button', { name: 'Ja, löschen' }).click()
   await page.getByRole('link', { name: 'Zur Seekarte' }).click()
-  await expect(page.getByRole('button', { name: 'Lektion 1.1, nächste Lektion' })).toBeVisible()
+  await expect(page.getByRole('button', buoy(first.title, 'nächste Lektion'))).toBeVisible()
 })
 
 test.describe('with the system in dark mode', () => {
