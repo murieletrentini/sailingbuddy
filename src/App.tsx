@@ -8,7 +8,7 @@ import { placeholderCourse } from './content/placeholderCourse'
 import { DevPage } from './dev/DevPage'
 import { buoyState, dueLessons, finishLesson, recordReview } from './progress/progress'
 import { createProgressStore } from './progress/progressStore'
-import { startRun } from './progress/run'
+import { startReview, startRun } from './progress/run'
 import { LessonRun } from './run/LessonRun'
 import { ReviewRun } from './run/ReviewRun'
 import { deviceStorage } from './storage/browserStorage'
@@ -89,7 +89,7 @@ export function App() {
       if (!first) {
         return <Redirect href={hrefFor.chart} navigate={navigate} />
       }
-      initial = { lessons: due, current: startRun(first) }
+      initial = { lessons: due, current: startReview(first) }
       store.saveReviewRun(initial)
     }
     return (

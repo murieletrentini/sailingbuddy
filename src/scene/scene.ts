@@ -22,6 +22,8 @@ export interface SceneBoat {
 }
 
 export interface Scene {
+  /** German description for screen readers and reduced motion. */
+  alt: string
   boats: SceneBoat[]
   /** Direction the wind blows towards, in degrees (0 = north), if wind matters. */
   windTowards?: number

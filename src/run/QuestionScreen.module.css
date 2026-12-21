@@ -99,3 +99,14 @@
   align-items: flex-start;
   gap: var(--space-m);
 }
+
+.stepText {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  line-height: 1.45;
+}
+
+.source {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
