@@ -206,11 +206,12 @@ const differentSides: Scene = {
 }
 
 const sameSide: Scene = {
-  alt: 'Zwei Segelschiffe haben den Wind von derselben Seite. A ist weiter in Luv und weicht aus.',
+  alt: 'Zwei Segelschiffe mit dem Wind von derselben Seite steuern auf denselben Punkt zu. A ist weiter in Luv, weicht aus und fährt hinter B durch.',
   windTowards: 180,
   boats: [
-    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 8, y: 38 }, via: { x: 50, y: 34 }, to: { x: 90, y: 32 } },
-    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 8, y: 68 }, to: { x: 90, y: 58 } },
+    // Both first head for the same point; A, further to Luv, bears away and passes behind B, which holds its course.
+    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 26, y: 14 }, via: { x: 36, y: 28 }, to: { x: 46, y: 70 } },
+    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 14, y: 76 }, to: { x: 92, y: 27 } },
   ],
   givesWay: 'a',
   factId: V('7.b'),
