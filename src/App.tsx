@@ -4,7 +4,7 @@ import { hrefFor, useRoute } from './app/route'
 import { SeaChart } from './chart/SeaChart'
 import { createAppClock } from './clock/appClock'
 import { findLesson } from './content/course'
-import { placeholderCourse } from './content/placeholderCourse'
+import { course as appCourse } from './content/course.data'
 import { DevPage } from './dev/DevPage'
 import { buoyState, dueLessons, finishLesson, recordReview } from './progress/progress'
 import { createProgressStore } from './progress/progressStore'
@@ -13,7 +13,7 @@ import { LessonRun } from './run/LessonRun'
 import { ReviewRun } from './run/ReviewRun'
 import { deviceStorage } from './storage/browserStorage'
 
-const course = placeholderCourse
+const course = appCourse
 
 export function App() {
   const clock = useMemo(() => createAppClock(deviceStorage), [])

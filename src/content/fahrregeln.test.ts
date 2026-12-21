@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+import { checkContent } from '../../scripts/pipeline/checks.ts'
+import type { Point, Scene, SceneBoat } from '../scene/scene.ts'
+import { course } from './course.data.ts'
+import { examPlan } from './examPlan.ts'
+import { fahrregeln } from './fahrregeln.ts'
+import { factRegister } from './facts/register.ts'
+
+const V = (key: string) => `vortritt.419-${key}`
+
+/** Give-way order of Ziff. 419.4 (Fakten 419-4.a to 419-4.g), highest first. Same rank: not decided by kind. */
+const rank: Record<SceneBoat['kind'], number> = {
+  kursschiff: 0,
+  schleppverband: 0,
+  gueterschiff: 1,
+  fischer: 2,
+  sail: 3,
+  row: 4,
+  motor: 5,
+  segelbrett: 6,
+}
+
+const sub = (a: Point, b: Point) => ({ x: a.x - b.x, y: a.y - b.y })
+const heading = (b: SceneBoat) => sub(b.via ?? b.to, b.from)
+/** Positive when `p` lies to Steuerbord of boat `b` (SVG y points down, so a clockwise cross product). */
+const toSteuerbord = (b: SceneBoat, p: Point) => {
+  const h = heading(b)
+  const v = sub(p, b.from)
+  return h.x * v.y - h.y * v.x
+}
+/** Wind blows towards this unit vector (0 = north, clockwise). */
+const windVector = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -Math.cos((deg * Math.PI) / 180) })
+
+const scenes: { owner: string; scene: Scene; factIds: string[] }[] = fahrregeln.lessons.flatMap((l) => [
+  ...(l.steps ?? []).flatMap((s) => (s.scene ? [{ owner: s.id, scene: s.scene, factIds: s.factIds }] : [])),
+  ...l.questions.flatMap((q) => (q.scene ? [{ owner: q.id, scene: q.scene, factIds: q.factIds ?? [] }] : [])),
+])
+
+describe('Szenen of the Kapitel Fahrregeln', () => {
+  it('only show Fakten that their Schritt or Frage cites', () => {
+    for (const { owner, scene, factIds } of scenes) {
+      if (scene.factId) expect(factIds, owner).toContain(scene.factId)
+      if (scene.givesWay) expect(scene.boats.map((b) => b.id), owner).toContain(scene.givesWay)
+      expect(scene.alt.length, owner).toBeGreaterThan(10)
+    }
+  })
+
+  it('let the lower boat in the Rangfolge give way, unless the blue light overrides it', () => {
+    for (const { owner, scene } of scenes) {
+      if (!scene.givesWay || scene.boats.length !== 2 || scene.factId === V('3.a')) continue
+      const [a, b] = scene.boats
+      if (rank[a.kind] === rank[b.kind]) continue
+      const lower = rank[a.kind] > rank[b.kind] ? a : b
+      expect(scene.givesWay, owner).toBe(lower.id)
+    }
+  })
+
+  it('let the motor boat that has the other at Steuerbord give way (419-5.a)', () => {
+    for (const { owner, scene } of scenes.filter((s) => s.scene.factId === V('5.a'))) {
+      const giver = scene.boats.find((b) => b.id === scene.givesWay)!
+      const other = scene.boats.find((b) => b !== giver)!
+      expect(toSteuerbord(giver, other.from), owner).toBeGreaterThan(0)
+    }
+  })
+
+  it('let both turn to Steuerbord when meeting head-on (419-5.b)', () => {
+    for (const { owner, scene } of scenes.filter((s) => s.scene.factId === V('5.b'))) {
+      expect(scene.givesWay, owner).toBeUndefined()
+      for (const b of scene.boats) {
+        const other = scene.boats.find((o) => o !== b)!
+        // seen along the line towards the other boat, each one turns to Steuerbord
+        const straight = { ...b, via: undefined, to: other.from }
+        expect(toSteuerbord(straight, b.via!), owner).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('let the boat coming from behind give way when overtaking (419-6.a)', () => {
+    for (const { owner, scene } of scenes.filter((s) => s.scene.factId === V('6.a'))) {
+      const giver = scene.boats.find((b) => b.id === scene.givesWay)!
+      const other = scene.boats.find((b) => b !== giver)!
+      const h = heading(other)
+      const v = sub(giver.from, other.from)
+      expect(h.x * v.x + h.y * v.y, owner).toBeLessThan(0)
+    }
+  })
+
+  it('let the Segelschiff with wind from Backbord give way (419-7.a, 419-7.c)', () => {
+    for (const { owner, scene } of scenes.filter((s) => s.scene.factId === V('7.a'))) {
+      const giver = scene.boats.find((b) => b.id === scene.givesWay)!
+      const other = scene.boats.find((b) => b !== giver)!
+      // Grosssegel on Steuerbord means wind from Backbord
+      expect(giver.sail, owner).toBe('steuerbord')
+      expect(other.sail, owner).toBe('backbord')
+    }
+  })
+
+  it('draw the Grosssegel on the side away from the wind (419-7.c)', () => {
+    for (const { owner, scene } of scenes) {
+      if (scene.windTowards === undefined) continue
+      const w = windVector(scene.windTowards)
+      for (const b of scene.boats.filter((b) => b.sail)) {
+        const h = heading(b)
+        // where the wind blows to, relative to the boat: positive = Steuerbord
+        const side = h.x * w.y - h.y * w.x
+        if (Math.abs(side) < 1e-6) continue
+        expect(b.sail, `${owner} ${b.id}`).toBe(side > 0 ? 'steuerbord' : 'backbord')
+      }
+    }
+  })
+
+  it('let the Segelschiff further to Luv give way when the wind is on the same side (419-7.b)', () => {
+    for (const { owner, scene } of scenes.filter((s) => s.scene.factId === V('7.b'))) {
+      const w = windVector(scene.windTowards!)
+      const giver = scene.boats.find((b) => b.id === scene.givesWay)!
+      const other = scene.boats.find((b) => b !== giver)!
+      const along = (p: Point) => p.x * w.x + p.y * w.y
+      expect(along(giver.from), owner).toBeLessThan(along(other.from))
+      expect(giver.sail, owner).toBe(other.sail)
+    }
+  })
+})
+
+describe('the course data', () => {
+  it('passes the traceability and coverage checks', () => {
+    const { problems } = checkContent({ course, facts: factRegister, rows: examPlan })
+    expect(problems).toEqual([])
+  })
+
+  it('has unique ids for Fakten, Kapitel, Lektionen, Schritte and Fragen', () => {
+    const lessons = course.chapters.flatMap((c) => c.lessons)
+    const groups = {
+      facts: factRegister.map((f) => f.id),
+      chapters: course.chapters.map((c) => c.id),
+      lessons: lessons.map((l) => l.id),
+      steps: lessons.flatMap((l) => (l.steps ?? []).map((s) => s.id)),
+      questions: lessons.flatMap((l) => l.questions.map((q) => q.id)),
+    }
+    for (const [name, ids] of Object.entries(groups)) expect(new Set(ids).size, name).toBe(ids.length)
+  })
+
+  it('gives every Frage three answers with exactly one right', () => {
+    for (const q of fahrregeln.lessons.flatMap((l) => l.questions)) {
+      expect(q.answers, q.id).toHaveLength(3)
+      expect(q.correct, q.id).toBeGreaterThanOrEqual(0)
+      expect(q.confusedWith?.filter((c) => c === null), q.id).toHaveLength(1)
+    }
+  })
+})
