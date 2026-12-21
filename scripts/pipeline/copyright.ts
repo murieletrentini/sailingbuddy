@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto'
+import { join } from 'node:path'
 
 /** Our content may share at most this many consecutive words with the book. */
 export const SEQUENCE_LENGTH = 8
+
+/** Committed hashes of the book's word sequences, for CI where the book is not available. */
+export const FINGERPRINT_FILE = join(import.meta.dirname, 'book-fingerprints.txt')
 
 /** Public salt: it only keeps the fingerprints from matching other hash lists. */
 const SALT = 'sailingbuddy-book-guard-v1'
