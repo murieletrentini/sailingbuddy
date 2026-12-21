@@ -32,3 +32,18 @@ export interface Scene {
   /** The Fakt the highlight follows from. */
   factId?: string
 }
+
+/** Ships drawn about 20 units long. */
+export const LARGE: ReadonlySet<BoatKind> = new Set(['kursschiff', 'gueterschiff', 'schleppverband'])
+
+/** German labels for the kinds of boats. */
+export const kindLabel: Record<BoatKind, string> = {
+  motor: 'Motorboot',
+  sail: 'Segelschiff',
+  row: 'Ruderboot',
+  kursschiff: 'Kursschiff',
+  gueterschiff: 'Güterschiff',
+  fischer: 'Berufsfischer',
+  segelbrett: 'Segelbrett',
+  schleppverband: 'Schleppverband',
+}

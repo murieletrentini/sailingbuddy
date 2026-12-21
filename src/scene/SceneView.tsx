@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { BoatKind, Point, Scene, SceneBoat } from './scene'
+import { kindLabel, LARGE, type Point, type Scene, type SceneBoat } from './scene'
 import styles from './SceneView.module.css'
 
 const DURATION = 4
 
-/** German labels for the kinds of boats. */
-const kindLabel: Record<BoatKind, string> = {
-  motor: 'Motorboot',
-  sail: 'Segelschiff',
-  row: 'Ruderboot',
-  kursschiff: 'Kursschiff',
-  gueterschiff: 'Güterschiff',
-  fischer: 'Berufsfischer',
-  segelbrett: 'Segelbrett',
-  schleppverband: 'Schleppverband',
-}
+
 
 function useReducedMotion(): boolean {
   const query = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
@@ -90,8 +80,8 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
   const cls = givesWay ? styles.givesWay : undefined
   const end = points[points.length - 1]
   const start = points[0]
-  // Above the boat, unless the boat runs along the top edge.
-  const labelOffset = Math.min(...points.map((p) => p.y)) < 14 && Math.max(...points.map((p) => p.y)) < 80 ? 9 : -6
+  // Above the boat, clear of a long hull pointing up; the Szene tests keep room for it.
+  const labelOffset = LARGE.has(boat.kind) ? -13 : -6
 
   if (still) {
     // Reduced motion or a Frage: a faded boat where it came from, the track, and the boat where it is now.
@@ -105,7 +95,7 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
         <g transform={`translate(${end.x},${end.y}) rotate(${angle(before, end)})`}>
           <Glyph boat={boat} />
         </g>
-        <text className={styles.label} x={Math.min(88, Math.max(12, end.x))} y={end.y + labelOffset}>
+        <text className={styles.label} x={end.x} y={end.y + labelOffset}>
           {label}
         </text>
       </g>
@@ -130,9 +120,9 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
 }
 
 function Wind({ towards }: { towards: number }) {
-  // An arrow in the top right corner, pointing where the wind blows (0 = north, clockwise).
+  // An arrow in the top left corner, pointing where the wind blows (0 = north, clockwise).
   return (
-    <g transform="translate(88,14)">
+    <g transform="translate(10,12)">
       <g transform={`rotate(${towards})`}>
         <path className={styles.wind} d="M0,6 L0,-4" />
         <path className={styles.wind} d="M-2.5,-2 L0,-6 L2.5,-2 Z" />

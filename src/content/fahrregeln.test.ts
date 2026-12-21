@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkContent } from '../../scripts/pipeline/checks.ts'
-import type { Point, Scene, SceneBoat } from '../scene/scene.ts'
+import { kindLabel, LARGE, type Point, type Scene, type SceneBoat } from '../scene/scene.ts'
 import { course } from './course.data.ts'
 import { examPlan } from './examPlan.ts'
 import { fahrregeln } from './fahrregeln.ts'
@@ -42,6 +42,27 @@ describe('Szenen of the Kapitel Fahrregeln', () => {
       if (scene.factId) expect(factIds, owner).toContain(scene.factId)
       if (scene.givesWay) expect(scene.boats.map((b) => b.id), owner).toContain(scene.givesWay)
       expect(scene.alt.length, owner).toBeGreaterThan(10)
+    }
+  })
+
+  it('keep every boat inside the box and clear of the wind arrow', () => {
+    for (const { owner, scene } of scenes) {
+      for (const b of scene.boats) {
+        // half a hull length of room: about 12 units for large ships, 6 for the rest
+        const margin = LARGE.has(b.kind) ? 12 : 6
+        for (const p of [b.from, ...(b.via ? [b.via] : []), b.to]) {
+          expect(p.x, `${owner} ${b.id}`).toBeGreaterThanOrEqual(margin)
+          expect(p.x, `${owner} ${b.id}`).toBeLessThanOrEqual(100 - margin)
+          // and room for the label above the boat
+          expect(p.y, `${owner} ${b.id}`).toBeGreaterThanOrEqual(LARGE.has(b.kind) ? 18 : 10)
+          expect(p.y, `${owner} ${b.id}`).toBeLessThanOrEqual(100 - margin)
+          // the label (about 1.9 units per letter, centred) fits across the box
+          const half = ((b.label ?? kindLabel[b.kind]).length * 1.9) / 2
+          expect(p.x - half, `${owner} ${b.id} label`).toBeGreaterThanOrEqual(0)
+          expect(p.x + half, `${owner} ${b.id} label`).toBeLessThanOrEqual(100)
+          if (scene.windTowards !== undefined) expect(p.x < 24 && p.y < 34, `${owner} ${b.id} under the wind arrow`).toBe(false)
+        }
+      }
     }
   })
 

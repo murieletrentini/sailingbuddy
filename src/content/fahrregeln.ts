@@ -37,7 +37,7 @@ const step = (id: string, text: string, factIds: string[], scene?: Scene): Step 
 const motorVsGueter: Scene = {
   alt: 'Ein Motorboot und ein Güterschiff kreuzen sich. Das Motorboot weicht aus und fährt hinter dem Güterschiff durch.',
   boats: [
-    { id: 'g', kind: 'gueterschiff', from: { x: 92, y: 40 }, to: { x: 8, y: 40 } },
+    { id: 'g', kind: 'gueterschiff', from: { x: 86, y: 40 }, to: { x: 16, y: 40 } },
     { id: 'm', kind: 'motor', from: { x: 50, y: 94 }, via: { x: 60, y: 62 }, to: { x: 78, y: 12 } },
   ],
   givesWay: 'm',
@@ -59,7 +59,7 @@ const motorVsSail: Scene = {
   alt: 'Ein Motorboot und ein Segelschiff kreuzen sich. Das Motorboot weicht dem Segelschiff aus.',
   windTowards: 180,
   boats: [
-    { id: 's', kind: 'sail', sail: 'backbord', from: { x: 90, y: 45 }, to: { x: 10, y: 45 } },
+    { id: 's', kind: 'sail', sail: 'backbord', from: { x: 86, y: 45 }, to: { x: 14, y: 45 } },
     { id: 'm', kind: 'motor', from: { x: 45, y: 94 }, via: { x: 60, y: 64 }, to: { x: 80, y: 14 } },
   ],
   givesWay: 'm',
@@ -70,7 +70,7 @@ const rowVsSail: Scene = {
   alt: 'Ein Ruderboot und ein Segelschiff kommen sich nahe. Das Ruderboot weicht dem Segelschiff aus.',
   windTowards: 180,
   boats: [
-    { id: 's', kind: 'sail', sail: 'backbord', from: { x: 92, y: 50 }, to: { x: 8, y: 50 } },
+    { id: 's', kind: 'sail', sail: 'backbord', from: { x: 86, y: 50 }, to: { x: 14, y: 50 } },
     { id: 'r', kind: 'row', from: { x: 40, y: 90 }, via: { x: 46, y: 70 }, to: { x: 62, y: 66 } },
   ],
   givesWay: 'r',
@@ -101,8 +101,8 @@ const boardVsRow: Scene = {
 const motorVsSchlepp: Scene = {
   alt: 'Ein Schleppverband und ein Motorboot kreuzen sich. Der Schleppverband gilt als Vorrangschiff, das Motorboot weicht aus.',
   boats: [
-    { id: 'v', kind: 'schleppverband', from: { x: 92, y: 40 }, to: { x: 30, y: 40 } },
-    { id: 'm', kind: 'motor', from: { x: 50, y: 94 }, via: { x: 70, y: 66 }, to: { x: 92, y: 20 } },
+    { id: 'v', kind: 'schleppverband', from: { x: 86, y: 40 }, to: { x: 30, y: 40 } },
+    { id: 'm', kind: 'motor', from: { x: 50, y: 94 }, via: { x: 70, y: 66 }, to: { x: 86, y: 20 } },
   ],
   givesWay: 'm',
   factId: V('4.g'),
@@ -112,7 +112,7 @@ const sailVsKursschiff: Scene = {
   alt: 'Ein Kursschiff fährt auf ein Segelschiff zu. Das Segelschiff weicht aus und macht den Weg frei.',
   windTowards: 90,
   boats: [
-    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 95 }, to: { x: 50, y: 20 } },
+    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 88 }, to: { x: 50, y: 20 } },
     { id: 's', kind: 'sail', sail: 'steuerbord', from: { x: 50, y: 30 }, via: { x: 50, y: 22 }, to: { x: 84, y: 18 } },
   ],
   givesWay: 's',
@@ -122,7 +122,7 @@ const sailVsKursschiff: Scene = {
 const clearAhead: Scene = {
   alt: 'Ein Vorrangschiff nähert sich. Das Motorboot in seiner Fahrtrichtung fährt rechtzeitig zur Seite.',
   boats: [
-    { id: 'k', kind: 'kursschiff', label: 'Vorrangschiff', from: { x: 50, y: 95 }, to: { x: 50, y: 15 } },
+    { id: 'k', kind: 'kursschiff', label: 'Vorrangschiff', from: { x: 50, y: 88 }, to: { x: 50, y: 18 } },
     { id: 'm', kind: 'motor', from: { x: 50, y: 40 }, via: { x: 62, y: 38 }, to: { x: 88, y: 42 } },
   ],
   givesWay: 'm',
@@ -132,8 +132,8 @@ const clearAhead: Scene = {
 const kursVsVorrang: Scene = {
   alt: 'Ein Kursschiff und ein anderes Vorrangschiff kreuzen sich. Das andere Vorrangschiff weicht dem Kursschiff aus.',
   boats: [
-    { id: 'k', kind: 'kursschiff', from: { x: 92, y: 40 }, to: { x: 8, y: 40 } },
-    { id: 'o', kind: 'kursschiff', label: 'anderes Vorrangschiff', from: { x: 45, y: 95 }, via: { x: 60, y: 62 }, to: { x: 84, y: 14 } },
+    { id: 'k', kind: 'kursschiff', from: { x: 86, y: 40 }, to: { x: 16, y: 40 } },
+    { id: 'o', kind: 'kursschiff', label: 'Vorrangschiff', from: { x: 45, y: 88 }, via: { x: 60, y: 62 }, to: { x: 84, y: 18 } },
   ],
   givesWay: 'o',
   factId: V('4.h'),
@@ -142,8 +142,8 @@ const kursVsVorrang: Scene = {
 const blueLight: Scene = {
   alt: 'Ein Schiff der Überwachungsbehörden mit blauem Blinklicht kreuzt den Weg eines Kursschiffs. Auch das Kursschiff weicht aus.',
   boats: [
-    { id: 'p', kind: 'motor', label: 'blaues Blinklicht', from: { x: 92, y: 45 }, to: { x: 8, y: 45 } },
-    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 95 }, via: { x: 56, y: 68 }, to: { x: 62, y: 60 } },
+    { id: 'p', kind: 'motor', label: 'blaues Blinklicht', from: { x: 82, y: 45 }, to: { x: 18, y: 45 } },
+    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 88 }, via: { x: 56, y: 68 }, to: { x: 62, y: 60 } },
   ],
   givesWay: 'k',
   factId: V('3.a'),
@@ -162,8 +162,8 @@ const crossing: Scene = {
 const headOn: Scene = {
   alt: 'Zwei Motorboote fahren aufeinander zu. Beide halten nach Steuerbord und fahren Backbord an Backbord aneinander vorbei.',
   boats: [
-    { id: 'a', kind: 'motor', label: 'A', from: { x: 47, y: 94 }, via: { x: 56, y: 55 }, to: { x: 56, y: 8 } },
-    { id: 'b', kind: 'motor', label: 'B', from: { x: 53, y: 6 }, via: { x: 44, y: 45 }, to: { x: 44, y: 92 } },
+    { id: 'a', kind: 'motor', label: 'A', from: { x: 47, y: 90 }, via: { x: 56, y: 55 }, to: { x: 56, y: 12 } },
+    { id: 'b', kind: 'motor', label: 'B', from: { x: 53, y: 12 }, via: { x: 44, y: 45 }, to: { x: 44, y: 90 } },
   ],
   factId: V('5.b'),
 }
@@ -172,7 +172,7 @@ const overtaking: Scene = {
   alt: 'Boot A kommt von hinten an Boot B heran und überholt. A weicht aus.',
   boats: [
     { id: 'b', kind: 'motor', label: 'B', from: { x: 50, y: 60 }, to: { x: 50, y: 40 } },
-    { id: 'a', kind: 'motor', label: 'A', from: { x: 50, y: 96 }, via: { x: 66, y: 50 }, to: { x: 54, y: 8 } },
+    { id: 'a', kind: 'motor', label: 'A', from: { x: 50, y: 92 }, via: { x: 66, y: 50 }, to: { x: 54, y: 12 } },
   ],
   givesWay: 'a',
   factId: V('6.a'),
@@ -181,7 +181,7 @@ const overtaking: Scene = {
 const kursOvertakes: Scene = {
   alt: 'Ein Kursschiff überholt ein Motorboot. Weil das Kursschiff ein Vorrangschiff ist, weicht das Motorboot aus.',
   boats: [
-    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 98 }, to: { x: 50, y: 12 } },
+    { id: 'k', kind: 'kursschiff', from: { x: 50, y: 88 }, to: { x: 50, y: 18 } },
     { id: 'm', kind: 'motor', from: { x: 50, y: 55 }, via: { x: 62, y: 46 }, to: { x: 74, y: 36 } },
   ],
   givesWay: 'm',
@@ -209,8 +209,8 @@ const sameSide: Scene = {
   alt: 'Zwei Segelschiffe haben den Wind von derselben Seite. A ist weiter in Luv und weicht aus.',
   windTowards: 180,
   boats: [
-    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 8, y: 30 }, via: { x: 50, y: 26 }, to: { x: 90, y: 24 } },
-    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 8, y: 62 }, to: { x: 90, y: 50 } },
+    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 8, y: 38 }, via: { x: 50, y: 34 }, to: { x: 90, y: 32 } },
+    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 8, y: 68 }, to: { x: 90, y: 58 } },
   ],
   givesWay: 'a',
   factId: V('7.b'),
@@ -219,8 +219,8 @@ const sameSide: Scene = {
 const asternOfFischer: Scene = {
   alt: 'Ein Motorboot fährt mit grossem Abstand hinter einem Berufsfischer mit Fischereizeichen durch.',
   boats: [
-    { id: 'f', kind: 'fischer', label: 'Berufsfischer mit Zeichen', from: { x: 30, y: 30 }, to: { x: 60, y: 30 } },
-    { id: 'm', kind: 'motor', from: { x: 92, y: 84 }, via: { x: 50, y: 88 }, to: { x: 8, y: 84 } },
+    { id: 'f', kind: 'fischer', label: 'Berufsfischer', from: { x: 50, y: 40 }, to: { x: 50, y: 28 } },
+    { id: 'm', kind: 'motor', from: { x: 84, y: 84 }, via: { x: 50, y: 88 }, to: { x: 16, y: 84 } },
   ],
   givesWay: 'm',
   factId: V('8.c'),
