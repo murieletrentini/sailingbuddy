@@ -2,7 +2,7 @@ import type { Fact } from './fact.ts'
 
 /**
  * Faktenregister, Kapitel «Fahrregeln», pilot: Vortritt (book Ziff. 419.3 to 419.8, pp. 61 to 62)
- * plus the definition of Vorrangschiff (Ziff. 201, p. 20).
+ * plus the definitions of Vorrangschiff and Luv (Ziff. 201, pp. 16 and 20).
  * Book: VKS «Gute Fahrt auf schweizerischen Gewässern», 15th edition 2025.
  * Checked on 2026-12-21 against the BSV (SR 747.201.1), fedlex consolidation "Stand am 1. Januar 2022",
  * the newest on fedlex that day. Claims are our own words (ADR 0002, ADR 0003).
@@ -244,6 +244,15 @@ export const fahrregelnFacts: Fact[] = [
     category: 'both',
     source: { book: { ziffer: '201', page: 20, scan: 'r-006', reading: "clear" }, bsv: { art: '2', abs: 1, bst: 'a', ziff: 22 } },
     check: { result: 'match', note: "same content; the book cites BSV Art. 14a (where the authority grants priority), the BSV definition itself is Art. 2 Abs. 1 Bst. a Ziff. 22, which refers to Art. 14a" },
+    status: 'verified',
+  },
+  {
+    id: 'begriffe.201.luv',
+    claim: "Luv is the side of a boat that faces the wind.",
+    note: "Needed to tell which side the wind comes from (Ziff. 419.7). Book glossary entry; the BSV defines the Luvseite only through the Grosssegel (Art. 47 Abs. 2), which agrees.",
+    category: 'both',
+    source: { book: { ziffer: '201', page: 16, scan: 'r-002', reading: "clear; page number inferred from the scan position" }, bsv: { art: '47', abs: 2 } },
+    check: { result: 'match' },
     status: 'verified',
   },
 ]
