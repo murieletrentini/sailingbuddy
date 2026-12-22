@@ -138,7 +138,26 @@ describe('Szenen of the Kapitel Fahrregeln', () => {
       const along = (p: Point) => p.x * w.x + p.y * w.y
       expect(along(giver.from), owner).toBeLessThan(along(other.from))
       expect(giver.sail, owner).toBe(other.sail)
+
+      // both come from the left on courses meeting at an acute angle, then the giver turns up towards the wind
+      const course = (from: Point, to: Point) => (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI
+      const before = course(giver.from, giver.via!)
+      const held = course(other.from, other.to)
+      expect(Math.max(giver.from.x, other.from.x), owner).toBeLessThan(20)
+      expect(before - held, owner).toBeGreaterThan(15)
+      expect(before - held, owner).toBeLessThan(60)
+      expect(along(giver.to), owner).toBeLessThan(along(giver.via!))
+      expect(course(giver.via!, giver.to), owner).toBeLessThan(held)
     }
+  })
+
+  it('show the boats of a Frage on their course before anyone gives way', () => {
+    const lesson = fahrregeln.lessons.find((l) => l.id === '1.5')!
+    const moving = lesson.steps!.find((s) => s.id === '1.5-s3')!.scene!.boats.find((b) => b.id === 'a')!
+    const picture = lesson.questions.find((q) => q.id === '1.5-q2')!.scene!.boats.find((b) => b.id === 'a')!
+    const h = heading(moving)
+    const shown = heading(picture)
+    expect(Math.atan2(shown.y, shown.x)).toBeCloseTo(Math.atan2(h.y, h.x))
   })
 })
 

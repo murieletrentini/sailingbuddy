@@ -206,12 +206,12 @@ const differentSides: Scene = {
 }
 
 const sameSide: Scene = {
-  alt: 'Zwei Segelschiffe mit dem Wind von derselben Seite steuern auf denselben Punkt zu. A ist weiter in Luv, weicht aus und fährt hinter B durch.',
+  alt: 'Zwei Segelschiffe mit dem Wind von derselben Seite kommen von links und steuern in spitzem Winkel aufeinander zu. A ist weiter in Luv und weicht gegen den Wind aus, weg von B.',
   windTowards: 180,
   boats: [
-    // Both first head for the same point; A, further to Luv, bears away and passes behind B, which holds its course.
-    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 26, y: 14 }, via: { x: 36, y: 28 }, to: { x: 46, y: 70 } },
-    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 14, y: 76 }, to: { x: 92, y: 27 } },
+    // Both come from the left towards the same point; A, further to Luv, turns up towards the wind, away from B, which holds its course.
+    { id: 'a', kind: 'sail', label: 'A', sail: 'steuerbord', from: { x: 8, y: 40 }, via: { x: 28, y: 46 }, to: { x: 72, y: 14 } },
+    { id: 'b', kind: 'sail', label: 'B', sail: 'steuerbord', from: { x: 8, y: 72 }, to: { x: 92, y: 48 } },
   ],
   givesWay: 'a',
   factId: V('7.b'),
@@ -227,11 +227,15 @@ const asternOfFischer: Scene = {
   factId: V('8.c'),
 }
 
-/** Strip motion for a still picture in a Frage: boats stay where they start, no highlight. */
+/** A still picture for a Frage: each boat a little way along its first course, before anyone gives way, no highlight. */
 const still = (scene: Scene, alt: string): Scene => ({
   alt,
   windTowards: scene.windTowards,
-  boats: scene.boats.map(({ via: _via, ...b }) => ({ ...b, to: { x: b.from.x + (b.to.x - b.from.x) * 0.3, y: b.from.y + (b.to.y - b.from.y) * 0.3 } })),
+  boats: scene.boats.map(({ via, ...b }) => {
+    const aim = via ?? b.to
+    const share = (0.3 * Math.hypot(b.to.x - b.from.x, b.to.y - b.from.y)) / Math.hypot(aim.x - b.from.x, aim.y - b.from.y)
+    return { ...b, to: { x: b.from.x + (aim.x - b.from.x) * share, y: b.from.y + (aim.y - b.from.y) * share } }
+  }),
 })
 
 export const fahrregeln: Chapter = {
