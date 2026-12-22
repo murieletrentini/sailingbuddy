@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { findLesson, type Course } from '../content/course'
-import { startRun, type QuestionRun, type ReviewRun as ReviewRunState } from '../progress/run'
+import { startReview, type QuestionRun, type ReviewRun as ReviewRunState } from '../progress/run'
 import { LessonRun } from './LessonRun'
 import styles from './QuestionScreen.module.css'
 
@@ -47,7 +47,7 @@ export function ReviewRun({ course, initial, onSave, onLessonReviewed, onFinishe
     onLessonReviewed(run.lessonId, run.hadWrong)
     const rest = state.lessons.slice(1)
     const nextLesson = rest.length > 0 ? findLesson(course, rest[0]) : undefined
-    const next = nextLesson ? { lessons: rest, current: startRun(nextLesson) } : null
+    const next = nextLesson ? { lessons: rest, current: startReview(nextLesson) } : null
     onSave(next)
     setState(next ?? { lessons: [], current: run })
     setReviewed(run.lessonId)
@@ -59,6 +59,7 @@ export function ReviewRun({ course, initial, onSave, onLessonReviewed, onFinishe
       lesson={lesson}
       heading={`Wiederholung · ${lesson.title}`}
       initial={state.current}
+      review
       onSave={(current) => onSave({ ...state, current })}
       onDone={done}
       onClose={onClose}

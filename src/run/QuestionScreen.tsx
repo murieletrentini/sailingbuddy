@@ -1,6 +1,8 @@
 import { Button } from '../components/Button'
 import { Feedback } from '../components/Feedback'
 import type { Question } from '../content/course'
+import { sourceLabel } from '../content/source'
+import { SceneView } from '../scene/SceneView'
 import styles from './QuestionScreen.module.css'
 
 export interface Answered {
@@ -18,13 +20,16 @@ interface QuestionScreenProps {
   /** Questions answered right so far, for the progress bar. */
   done: number
   answered: Answered | null
+  /** Feedback text after a wrong answer. */
+  tryAgainText?: string
   onChoose(index: number): void
   onContinue(): void
   onClose(): void
 }
 
 /** One Frage per screen, with feedback before moving on. */
-export function QuestionScreen({ heading, question, number, total, done, answered, onChoose, onContinue, onClose }: QuestionScreenProps) {
+export function QuestionScreen({ heading, question, number, total, done, answered, tryAgainText, onChoose, onContinue, onClose }: QuestionScreenProps) {
+  const source = sourceLabel(question.factIds)
   return (
     <main className={styles.page}>
       <div className={styles.top}>
@@ -38,6 +43,7 @@ export function QuestionScreen({ heading, question, number, total, done, answere
       <p className={styles.meta}>
         {heading} · Frage {number} von {total}
       </p>
+      {question.scene && <SceneView scene={question.scene} still />}
       <h1 className={styles.question}>{question.text}</h1>
       <div className={styles.answers}>
         {question.answers.map((text, i) => (
@@ -59,8 +65,9 @@ export function QuestionScreen({ heading, question, number, total, done, answere
           {answered.correct ? (
             <Feedback variant="correct">Richtig</Feedback>
           ) : (
-            <Feedback variant="tryAgain">Nochmals versuchen: Die Frage kommt am Ende nochmals.</Feedback>
+            <Feedback variant="tryAgain">{tryAgainText ?? 'Nochmals versuchen: Die Frage kommt am Ende nochmals.'}</Feedback>
           )}
+          {source && <p className={styles.source}>Quelle im Buch: {source}</p>}
           <Button onClick={onContinue}>Weiter</Button>
         </div>
       )}

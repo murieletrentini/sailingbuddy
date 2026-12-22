@@ -4,16 +4,16 @@ import { hrefFor, useRoute } from './app/route'
 import { SeaChart } from './chart/SeaChart'
 import { createAppClock } from './clock/appClock'
 import { findLesson } from './content/course'
-import { placeholderCourse } from './content/placeholderCourse'
+import { course as appCourse } from './content/course.data'
 import { DevPage } from './dev/DevPage'
 import { buoyState, dueLessons, finishLesson, recordReview } from './progress/progress'
 import { createProgressStore } from './progress/progressStore'
-import { startRun } from './progress/run'
+import { startReview, startRun } from './progress/run'
 import { LessonRun } from './run/LessonRun'
 import { ReviewRun } from './run/ReviewRun'
 import { deviceStorage } from './storage/browserStorage'
 
-const course = placeholderCourse
+const course = appCourse
 
 export function App() {
   const clock = useMemo(() => createAppClock(deviceStorage), [])
@@ -89,7 +89,7 @@ export function App() {
       if (!first) {
         return <Redirect href={hrefFor.chart} navigate={navigate} />
       }
-      initial = { lessons: due, current: startRun(first) }
+      initial = { lessons: due, current: startReview(first) }
       store.saveReviewRun(initial)
     }
     return (

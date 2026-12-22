@@ -1,0 +1,67 @@
+.scene {
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-m);
+  background: var(--color-sea-soft);
+  display: block;
+}
+
+.hull {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 0.6;
+}
+
+.givesWay .hull {
+  fill: var(--color-sail);
+}
+
+.sail {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 0.5;
+}
+
+.detail {
+  stroke: var(--color-ink);
+  stroke-width: 0.6;
+  fill: none;
+}
+
+.label {
+  font-size: 3.6px;
+  fill: var(--color-ink);
+  text-anchor: middle;
+  font-family: var(--font-family);
+}
+
+.track {
+  stroke: var(--color-ink);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.5 1.5;
+  fill: none;
+  opacity: 0.5;
+}
+
+.ghost {
+  opacity: 0.35;
+}
+
+.wind {
+  stroke: var(--color-sea);
+  stroke-width: 0.9;
+  fill: var(--color-sea);
+}
+
+.windLabel {
+  font-size: 3.6px;
+  fill: var(--color-sea);
+  font-family: var(--font-family);
+  text-anchor: middle;
+}
+
+.legend {
+  margin: 0;
+  font-size: var(--font-size-small);
+}

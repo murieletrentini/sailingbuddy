@@ -11,7 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "book:build": "node scripts/book/build.ts",
+    "book:report": "node scripts/book/quality-report.ts",
+    "book:weights": "node scripts/book/exam-weights.ts",
+    "book:fingerprints": "node scripts/book/fingerprints.ts"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
