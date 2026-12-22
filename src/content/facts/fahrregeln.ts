@@ -2,7 +2,7 @@ import type { Fact } from './fact.ts'
 
 /**
  * Faktenregister, Kapitel «Fahrregeln», pilot: Vortritt (book Ziff. 419.3 to 419.8, pp. 61 to 62)
- * plus the definitions of Vorrangschiff and Luv (Ziff. 201, pp. 16 and 20).
+ * plus the definitions of Luv, Segelschiff and Vorrangschiff (Ziff. 201, pp. 17, 20 and 21).
  * Book: VKS «Gute Fahrt auf schweizerischen Gewässern», 15th edition 2025.
  * Checked on 2026-12-21 against the BSV (SR 747.201.1), fedlex consolidation "Stand am 1. Januar 2022",
  * the newest on fedlex that day. Claims are our own words (ADR 0002, ADR 0003).
@@ -68,9 +68,10 @@ export const fahrregelnFacts: Fact[] = [
   },
   {
     id: 'vortritt.419-4.e2',
-    claim: "A Ruderboot gives way to a Segelschiff; the duty of engine-driven vessels toward Ruderboote does not apply to sailing boats.",
-    derivedFrom: ["vortritt.419-4.d", "vortritt.419-4.e"],
-    note: "Follows directly from the wording of 419.4 d (all vessels give way to Segelschiffe, Ruderboote not excepted). Added on the user's decision 2026-12-21.",
+    claim: "A Ruderboot gives way to a Segelschiff that is not running under motor.",
+    except: ["begriffe.201.segelschiff"],
+    derivedFrom: ["vortritt.419-4.d", "vortritt.419-4.e", "begriffe.201.segelschiff"],
+    note: "Follows directly from the wording of 419.4 d (all vessels give way to Segelschiffe, Ruderboote not excepted) and the Segelschiff definition in Ziff. 201: under motor it counts as engine-driven, so 419.4 e applies instead. Added on the user's decision 2026-12-21.",
     category: 'both',
     source: { book: { ziffer: '419.4', page: 61, scan: '60', reading: "clear" }, bsv: { art: '44', abs: 1, bst: 'd+e' } },
     check: { result: 'match' },
@@ -145,7 +146,7 @@ export const fahrregelnFacts: Fact[] = [
   {
     id: 'vortritt.419-6.b',
     claim: "A vessel is overtaking when it comes up from behind so that, at night, it would only see the other vessel's Hecklicht. If in doubt, treat it as overtaking.",
-    category: 'both',
+    category: 'A',
     source: { book: { ziffer: '419.6', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '46', abs: 2 } },
     check: { result: 'match' },
     status: 'verified',
@@ -153,7 +154,7 @@ export const fahrregelnFacts: Fact[] = [
   {
     id: 'vortritt.419-6.c',
     claim: "An overtaking vessel stays the overtaking vessel even if the bearing between the two changes later; it does not become a crossing vessel and must keep giving way.",
-    category: 'both',
+    category: 'A',
     source: { book: { ziffer: '419.6', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '46', abs: 3 } },
     check: { result: 'match' },
     status: 'verified',
@@ -185,33 +186,37 @@ export const fahrregelnFacts: Fact[] = [
   {
     id: 'vortritt.419-8.a',
     claim: "A vessel that must give way leaves the other vessel the room it needs to hold its course and manoeuvre.",
+    except: ["Bodensee: see Ziff. 902.5"],
     category: 'both',
     source: { book: { ziffer: '419.8', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '48', abs: 1 } },
-    check: { result: 'match' },
+    check: { result: 'gap', note: "The rule matches the BSV; the book adds a pointer to Ziff. 902.5 (Bodensee rules, outside the BSV). Kept as a pointer, like 419-4.g." },
     status: 'verified',
   },
   {
     id: 'vortritt.419-8.b',
     claim: "A vessel that must give way keeps at least 50 m from a Schleppverband and from a signalled Berufsfischer boat.",
+    except: ["Bodensee: see Ziff. 902.5"],
     category: 'both',
     source: { book: { ziffer: '419.8', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '48', abs: 1 } },
-    check: { result: 'match' },
+    check: { result: 'gap', note: "The rule matches the BSV; the book adds a pointer to Ziff. 902.5 (Bodensee rules, outside the BSV). Kept as a pointer, like 419-4.g." },
     status: 'verified',
   },
   {
     id: 'vortritt.419-8.c',
     claim: "A vessel that must give way keeps at least 200 m when it crosses astern (achterlich) of a signalled Berufsfischer boat.",
+    except: ["Bodensee: see Ziff. 902.5"],
     category: 'both',
     source: { book: { ziffer: '419.8', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '48', abs: 1 } },
-    check: { result: 'match' },
+    check: { result: 'gap', note: "The rule matches the BSV; the book adds a pointer to Ziff. 902.5 (Bodensee rules, outside the BSV). Kept as a pointer, like 419-4.g." },
     status: 'verified',
   },
   {
     id: 'vortritt.419-8.d',
     claim: "Toward a Vorrangschiff the give-way vessel chooses its distance so the Vorrangschiff is neither hindered nor endangered; no fixed number applies.",
+    except: ["Bodensee: see Ziff. 902.5"],
     category: 'both',
     source: { book: { ziffer: '419.8', page: 62, scan: 'r-012', reading: "clear" }, bsv: { art: '48', abs: 2 } },
-    check: { result: 'match' },
+    check: { result: 'gap', note: "The rule matches the BSV; the book adds a pointer to Ziff. 902.5 (Bodensee rules, outside the BSV). Kept as a pointer, like 419-4.g." },
     status: 'verified',
   },
   {
@@ -242,7 +247,7 @@ export const fahrregelnFacts: Fact[] = [
     id: 'begriffe.201.vorrangschiff',
     claim: "A Vorrangschiff is a Kursschiff, or another passenger ship that the competent authority has given priority.",
     category: 'both',
-    source: { book: { ziffer: '201', page: 20, scan: 'r-006', reading: "clear" }, bsv: { art: '2', abs: 1, bst: 'a', ziff: 22 } },
+    source: { book: { ziffer: '201', page: 21, scan: 'r-006', reading: "clear; page counted from Luv (p. 17), right-hand page" }, bsv: { art: '2', abs: 1, bst: 'a', ziff: 22 } },
     check: { result: 'match', note: "same content; the book cites BSV Art. 14a (where the authority grants priority), the BSV definition itself is Art. 2 Abs. 1 Bst. a Ziff. 22, which refers to Art. 14a" },
     status: 'verified',
   },
@@ -251,7 +256,15 @@ export const fahrregelnFacts: Fact[] = [
     claim: "Luv is the side of a boat that faces the wind.",
     note: "Needed to tell which side the wind comes from (Ziff. 419.7). Book glossary entry; the BSV defines the Luvseite only through the Grosssegel (Art. 47 Abs. 2), which agrees.",
     category: 'both',
-    source: { book: { ziffer: '201', page: 16, scan: 'r-002', reading: "clear; page number inferred from the scan position" }, bsv: { art: '47', abs: 2 } },
+    source: { book: { ziffer: '201', page: 17, scan: 'r-002', reading: "clear; page number confirmed by the user in the printed book" }, bsv: { art: '47', abs: 2 } },
+    check: { result: 'match' },
+    status: 'verified',
+  },
+  {
+    id: 'begriffe.201.segelschiff',
+    claim: "For the traffic rules, a Segelschiff running under motor counts as a vessel with engine propulsion, whether or not its sails are set.",
+    category: 'D',
+    source: { book: { ziffer: '201', page: 20, scan: 'r-004', reading: "clear; page counted from Luv (p. 17), left-hand page" }, bsv: { art: '2', abs: 1, bst: 'a', ziff: 9 } },
     check: { result: 'match' },
     status: 'verified',
   },

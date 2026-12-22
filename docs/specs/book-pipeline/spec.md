@@ -65,7 +65,7 @@ From the grilling (the user's decisions; "my pick" where the user asked me to ch
   - a flag for pages that need rescanning or need reading from the image
 
   The report stays local.
-- Scan page → book page: printed page = scan page + 1 where checked (p. 62 = scan 61). The map records which pages have no visible number, where the page is inferred.
+- Scan page → book page: the offset is not constant: printed page = scan page + 2 in the glossary (p. 17 = scan 15, confirmed in the book) and + 1 after scans 48 and 49, which show the same page (p. 62 = scan 61). The map records which pages have no visible number, where the page is inferred.
 
 ### 2. Prüfungsraster
 - A file in the repo with one row per Ziffer group of Kap. 200–900, without the Rhein rows. Each row has:

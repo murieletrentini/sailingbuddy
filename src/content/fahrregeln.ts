@@ -13,6 +13,7 @@ const WORDS_ROW = 'r201-woerterbuch'
 const V = (key: string) => `vortritt.419-${key}`
 const VORRANGSCHIFF = 'begriffe.201.vorrangschiff'
 const LUV = 'begriffe.201.luv'
+const SEGELSCHIFF = 'begriffe.201.segelschiff'
 
 type Option = [text: string, confusedWith: string | null]
 
@@ -250,7 +251,7 @@ export const fahrregeln: Chapter = {
         step('1.1-s2', 'Zuoberst stehen die Vorrangschiffe: Alle anderen weichen ihnen aus. Danach folgen die Güterschiffe. Ihnen weicht jedes Schiff aus, das kein Vorrangschiff ist.', [V('4.a'), V('4.b')], motorVsGueter),
         step('1.1-s3', 'Als Nächstes kommen Berufsfischer, die ihre Fischereizeichen zeigen. Wer weder Vorrang- noch Güterschiff ist, weicht ihnen aus – auch ein Segelschiff.', [V('4.c')], sailVsFischer),
         step('1.1-s4', 'Dann die Segelschiffe: Ihnen weichen alle aus, die in der Rangfolge tiefer stehen, zum Beispiel Motorboote.', [V('4.d')], motorVsSail),
-        step('1.1-s5', 'Ruderbooten weicht jedes Schiff mit Maschinenantrieb aus. Für Segelschiffe gilt das nicht: Hier weicht das Ruderboot dem Segelschiff aus.', [V('4.e'), V('4.e2')], rowVsSail),
+        step('1.1-s5', 'Ruderbooten weicht jedes Schiff mit Maschinenantrieb aus. Einem Segelschiff unter Segeln weicht dagegen das Ruderboot aus. Läuft beim Segelschiff der Motor, zählt es als Schiff mit Maschinenantrieb, auch mit gesetzten Segeln: Dann weicht es dem Ruderboot aus.', [V('4.e'), V('4.e2'), SEGELSCHIFF], rowVsSail),
         step('1.1-s6', 'Ganz unten stehen Segelbretter und Drachensegelbretter. Sie weichen allen anderen Schiffen aus.', [V('4.f')], boardVsRow),
         step('1.1-s7', 'Verbände zählen wie Schiffe einer Stufe: Ein Schleppverband zählt als Vorrangschiff, ein Schubverband als Güterschiff.', [V('4.g')], motorVsSchlepp),
       ],
@@ -265,8 +266,8 @@ export const fahrregeln: Chapter = {
           ['Der Berufsfischer, Segelschiffe stehen höher', V('4.d')],
           ['Wer den Wind von Backbord hat', V('7.a')],
         ], [V('4.c'), V('4.d')]),
-        frage('1.1-q3', 'Ein Ruderboot und ein Segelschiff kommen sich gefährlich nahe. Wer weicht aus?', [
-          ['Das Segelschiff, es hat einen Antrieb', V('4.e')],
+        frage('1.1-q3', 'Ein Ruderboot und ein Segelschiff ohne laufenden Motor kommen sich gefährlich nahe. Wer weicht aus?', [
+          ['Das Segelschiff, es zählt als Schiff mit Maschinenantrieb', SEGELSCHIFF],
           ['Wer das andere an Steuerbord hat', V('5.a')],
           ['Das Ruderboot', null],
         ], [V('4.e2')], { scene: still(rowVsSail, 'Ein Ruderboot und ein Segelschiff kommen sich nahe.') }),
@@ -290,6 +291,11 @@ export const fahrregeln: Chapter = {
           ['Nur wenn schon eine Kollision droht', V('8.g')],
           ['Beim Begegnen und beim Überholen', null],
         ], [V('4.scope')]),
+        frage('1.1-q8', 'Ein Segelschiff hat die Segel gesetzt, fährt aber unter Motor. Es nähert sich einem Ruderboot. Wer weicht aus?', [
+          ['Das Ruderboot, Segelschiffe stehen höher', V('4.e2')],
+          ['Wer das andere an Steuerbord hat', V('5.a')],
+          ['Das Segelschiff', null],
+        ], [SEGELSCHIFF, V('4.e')]),
       ],
     },
     {
