@@ -5,7 +5,7 @@ import { factRegister } from '../../src/content/facts/register.ts'
 import { allOcrTexts, hasBook } from '../book/pages.ts'
 import { FINGERPRINT_FILE, fingerprints, sharedSequences } from './copyright.ts'
 
-const committed = () => new Set(readFileSync(FINGERPRINT_FILE, 'utf8').split('\n').filter(Boolean))
+const committed = () => new Set(readFileSync(FINGERPRINT_FILE, 'utf8').split(/\r?\n/).filter(Boolean))
 
 function fromOcr(): Set<string> {
   const all = new Set<string>()
