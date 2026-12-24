@@ -21,8 +21,12 @@ An animated situation inside a Schritt (boats, wind, buoys) that shows a rule in
 _Avoid_: animation, illustration, scenario
 
 **Frage**:
-One question of a Lektion with several answers, exactly one of them right.
+One question of a Lektion with three Antworten, one or two of them right.
 _Avoid_: item, exercise
+
+**Antwort**:
+One option of a Frage: a claim that is true or false on its own, proved by at least one Fakt.
+_Avoid_: choice, distractor, option
 
 ## Progress
 
@@ -39,24 +43,32 @@ A Lektion as shown on the Route. Its state is locked, open, finished, due or sic
 _Avoid_: node, marker, dot
 
 **Abgeschlossen**:
-A Lektion whose questions have all been answered correctly in one run.
+A Lektion whose Fragen have all been answered fully right in one run.
 _Avoid_: done, completed, passed
 
 **Wiederholung**:
-A later run through a finished Lektion's questions, due on fixed days.
+A run through Fragen picked for the fällige Fakten, from any abgeschlossene Lektion.
 _Avoid_: repetition, revision, spaced review
 
 **Runde**:
-The step a Lektion has reached in its Wiederholungen, 1 to 3; due 1, 3 and 7 calendar days after the previous one.
+The step a Fakt has reached in its Wiederholungen, 1 to 3; due 1, 3 and 7 calendar days after the previous one.
 _Avoid_: level, stage, interval
 
 **Fällig**:
-A Lektion whose next Wiederholung is due today or earlier.
+A Fakt whose next Wiederholung is due today or earlier; a Lektion is fällig while one of its Fakten is.
 _Avoid_: overdue, pending
 
 **Sicher**:
-A Lektion that has passed all three Runden without a wrong answer in the last one; it no longer comes back.
+A Fakt that has passed all three Runden; it comes back only after a mistake. A Lektion is sicher while all its Fakten are.
 _Avoid_: mastered, learned, gold
+
+**Tagesportion**:
+The Fragen of one Wiederholung, at most 10; more on the same day only if the learner asks.
+_Avoid_: batch, session, cap
+
+**Punkte**:
+What a run would have scored in the exam: one per Antwort judged right at the first attempt, none for a blank Frage. They say nothing about what is sicher.
+_Avoid_: score, grade, XP
 
 **Übungsdurchgang**:
 A run through an already finished Lektion that the learner starts themselves; it changes no progress.
