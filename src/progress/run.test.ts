@@ -1,33 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { answer, currentQuestion, currentStep, isDone, nextStep, startReview, startRun, stepFor } from './run'
+import { answer, currentQuestion, currentStep, isDone, nextStep, runPoints, startReview, startRun, stepFor } from './run'
+
+const answers = (...factIds: string[]) => ['x', 'y', 'z'].map((text, i) => ({ text, right: i === 0, factIds }))
+/** What a Frage scored: 3 is fully right. */
+const scored = (points: number) => ({ points, full: points === 3 })
+const right = scored(3)
+const wrong = scored(1)
 
 const lesson = {
   id: '1.1',
   title: 'Lektion 1.1',
-  questions: ['a', 'b', 'c'].map((id) => ({ id, text: id, answers: ['x', 'y', 'z'], correct: 0 })),
+  questions: ['a', 'b', 'c'].map((id) => ({ id, text: id, answers: answers() })),
 }
 
 describe('question run', () => {
   it('asks the questions in order and is done when all are right', () => {
     let run = startRun(lesson)
     expect(currentQuestion(run)).toBe('a')
-    run = answer(run, true)
-    run = answer(run, true)
+    run = answer(run, right)
+    run = answer(run, right)
     expect(currentQuestion(run)).toBe('c')
-    run = answer(run, true)
+    run = answer(run, right)
     expect(isDone(run)).toBe(true)
     expect(run.hadWrong).toBe(false)
   })
 
   it('queues a wrong question again at the end until it is right', () => {
     let run = startRun(lesson)
-    run = answer(run, false)
+    run = answer(run, wrong)
     expect(run.queue).toEqual(['b', 'c', 'a'])
-    run = answer(answer(run, true), true)
+    run = answer(answer(run, right), right)
     expect(currentQuestion(run)).toBe('a')
-    run = answer(run, false)
+    run = answer(run, wrong)
     expect(isDone(run)).toBe(false)
-    run = answer(run, true)
+    run = answer(run, right)
     expect(isDone(run)).toBe(true)
     expect(run.hadWrong).toBe(true)
   })
@@ -35,8 +41,8 @@ describe('question run', () => {
   it('counts progress for the bar', () => {
     let run = startRun(lesson)
     expect(run.answered).toBe(0)
-    run = answer(run, false)
-    run = answer(run, true)
+    run = answer(run, wrong)
+    run = answer(run, right)
     expect(run.answered).toBe(1)
     expect(run.queue.length + run.answered).toBe(3)
   })
@@ -49,9 +55,9 @@ const withSteps = {
     { id: 's2', text: 'Zweiter Schritt', factIds: ['f.b', 'f.c'] },
   ],
   questions: [
-    { id: 'a', text: 'a', answers: ['x', 'y', 'z'], correct: 0, factIds: ['f.c'] },
-    { id: 'b', text: 'b', answers: ['x', 'y', 'z'], correct: 0, factIds: ['f.a'] },
-    { id: 'c', text: 'c', answers: ['x', 'y', 'z'], correct: 0, factIds: ['f.z'] },
+    { id: 'a', text: 'a', answers: answers('f.c') },
+    { id: 'b', text: 'b', answers: answers('f.a') },
+    { id: 'c', text: 'c', answers: answers('f.z') },
   ],
 }
 
@@ -78,10 +84,35 @@ describe('Lektion with Schritte', () => {
     expect(currentQuestion(saved)).toBe('b')
   })
 
-  it('finds the Schritt that teaches the Fakt a Frage tests', () => {
-    expect(stepFor(withSteps, 'a')?.id).toBe('s2')
-    expect(stepFor(withSteps, 'b')?.id).toBe('s1')
-    expect(stepFor(withSteps, 'c')).toBeUndefined()
-    expect(stepFor(lesson, 'a')).toBeUndefined()
+  it('finds the Schritt that teaches a misjudged Fakt', () => {
+    expect(stepFor(withSteps, ['f.c'])?.id).toBe('s2')
+    expect(stepFor(withSteps, ['f.a'])?.id).toBe('s1')
+    expect(stepFor(withSteps, ['f.z'])).toBeUndefined()
+    expect(stepFor(withSteps, [])).toBeUndefined()
+    expect(stepFor(lesson, ['f.a'])).toBeUndefined()
+  })
+})
+
+describe('points of a run', () => {
+  it('count only the first attempt at each Frage', () => {
+    let run = startRun(lesson)
+    run = answer(run, scored(2)) // a, comes again
+    run = answer(run, scored(3)) // b
+    run = answer(run, scored(0)) // c, comes again
+    run = answer(run, scored(3)) // a
+    run = answer(run, scored(1)) // c, comes again
+    run = answer(run, scored(3)) // c
+    expect(isDone(run)).toBe(true)
+    expect(runPoints(run, lesson)).toEqual({ points: 5, of: 9 })
+  })
+
+  it('are full when every Frage is right at once', () => {
+    const run = [1, 2, 3].reduce((r) => answer(r, right), startRun(lesson))
+    expect(runPoints(run, lesson)).toEqual({ points: 9, of: 9 })
+  })
+
+  it('cover only the Fragen answered since the update, in a run saved before points existed', () => {
+    const saved = { lessonId: '1.1', queue: ['b', 'c'], answered: 1, hadWrong: false }
+    expect(runPoints(answer(answer(saved, scored(2)), right), lesson)).toEqual({ points: 5, of: 6 })
   })
 })

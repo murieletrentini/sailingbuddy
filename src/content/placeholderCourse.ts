@@ -20,13 +20,13 @@ export function placeholderChapters(first: number): Chapter[] {
           id,
           title: `Lektion ${id}`,
           questions: [1, 2, 3].map((q) => {
-            const correct = (q + l) % 3
+            // The second Frage has two right answers, the others one.
+            const right = q === 2 ? [(q + l) % 3, (q + l + 1) % 3] : [(q + l) % 3]
             return {
               id: `${id}-${q}`,
               text: `Platzhalterfrage ${q} zu Lektion ${id}`,
-              // The right answer is labelled, so the flows can be tested by hand.
-              answers: ['A', 'B', 'C'].map((x, a) => (a === correct ? `Antwort ${x} (richtig)` : `Antwort ${x}`)),
-              correct,
+              // The right answers are labelled, so the flows can be tested by hand.
+              answers: ['A', 'B', 'C'].map((x, a) => ({ text: right.includes(a) ? `Antwort ${x} (richtig)` : `Antwort ${x}`, right: right.includes(a) })),
             }
           }),
         }

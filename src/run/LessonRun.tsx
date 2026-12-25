@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Lesson, Step } from '../content/course'
-import { answer, currentQuestion, currentStep, isDone, nextStep, stepFor, type QuestionRun } from '../progress/run'
-import { QuestionScreen, type Answered } from './QuestionScreen'
+import { judge, type Judgement } from '../progress/judge'
+import { answer, currentQuestion, currentStep, isDone, nextStep, runPoints, stepFor, type QuestionRun } from '../progress/run'
+import { EndScreen } from './EndScreen'
+import { QuestionScreen } from './QuestionScreen'
 import { StepScreen } from './StepScreen'
 
 interface LessonRunProps {
@@ -9,20 +11,33 @@ interface LessonRunProps {
   heading: string
   /** Where to start: a saved run to resume, or a fresh one. */
   initial: QuestionRun
-  /** A Wiederholung: after a wrong answer, the Schritt that teaches its Fakt comes first. */
+  /** A Wiederholung: after a mistake, the Schritt that teaches the misjudged Fakt comes first. */
   review?: boolean
   /** Called after every answer, with the updated run. */
   onSave(run: QuestionRun): void
-  /** Called on Weiter after the last question is right. */
-  onDone(run: QuestionRun): void
+  /** The title of the end screen, and a line below the Punkte. */
+  endTitle: string
+  endNote?: string
+  /** Called once when the last Frage is through, before the end screen: record the result here. */
+  onFinished(run: QuestionRun): void
+  /** Called on Weiter from the end screen. */
+  onDone(): void
   onClose(): void
 }
 
-/** Runs one Lektion: its Schritte, then its Fragen; wrong ones come again at the end. */
-export function LessonRun({ lesson, heading, initial, review = false, onSave, onDone, onClose }: LessonRunProps) {
+/** Runs one Lektion: its Schritte, then its Fragen; those not fully right come again at the end. */
+export function LessonRun({ lesson, heading, initial, review = false, endTitle, endNote, onSave, onFinished, onDone, onClose }: LessonRunProps) {
   const [run, setRun] = useState(initial)
-  const [answered, setAnswered] = useState<Answered | null>(null)
+  const [checked, setChecked] = useState<{ questionId: string; judgement: Judgement } | null>(null)
+  /** Counts the Fragen shown, so each one starts with empty ticks. */
+  const [attempt, setAttempt] = useState(0)
+  const [finished, setFinished] = useState(false)
   const [recap, setRecap] = useState<Step | null>(null)
+
+  function finish() {
+    onFinished(run)
+    setFinished(true)
+  }
 
   if (recap) {
     return (
@@ -32,14 +47,29 @@ export function LessonRun({ lesson, heading, initial, review = false, onSave, on
         position="Nochmals nachlesen"
         onContinue={() => {
           setRecap(null)
-          if (isDone(run)) onDone(run)
+          if (isDone(run)) finish()
         }}
         onClose={onClose}
       />
     )
   }
 
-  const step = answered ? undefined : currentStep(run, lesson)
+  if (isDone(run) && !checked) {
+    return (
+      <EndScreen
+        title={endTitle}
+        points={runPoints(run, lesson)}
+        note={endNote}
+        onContinue={() => {
+          // A run saved after its last answer opens here without having been recorded.
+          if (!finished) onFinished(run)
+          onDone()
+        }}
+      />
+    )
+  }
+
+  const step = checked ? undefined : currentStep(run, lesson)
   if (step) {
     const steps = lesson.steps ?? []
     return (
@@ -54,37 +84,38 @@ export function LessonRun({ lesson, heading, initial, review = false, onSave, on
     )
   }
 
-  const questionId = answered?.questionId ?? currentQuestion(run)
+  const questionId = checked?.questionId ?? currentQuestion(run)
   const question = lesson.questions.find((q) => q.id === questionId)
   if (!question) return null
-  const recapStep = review ? stepFor(lesson, question.id) : undefined
+  const recapStep = review && checked ? stepFor(lesson, checked.judgement.misjudged) : undefined
 
-  function choose(index: number) {
-    if (answered || !question) return
-    const correct = index === question.correct
-    const next = answer(run, correct)
+  function check(ticked: number[]) {
+    if (checked || !question) return
+    const judgement = judge(question, ticked)
+    const next = answer(run, judgement)
     setRun(next)
-    setAnswered({ questionId: question.id, chosen: index, correct })
+    setChecked({ questionId: question.id, judgement })
     onSave(next)
   }
 
   function proceed() {
-    const wrong = answered && !answered.correct
-    setAnswered(null)
-    if (wrong && recapStep) setRecap(recapStep)
-    else if (isDone(run)) onDone(run)
+    setChecked(null)
+    setAttempt(attempt + 1)
+    if (recapStep) setRecap(recapStep)
+    else if (isDone(run)) finish()
   }
 
   return (
     <QuestionScreen
+      key={attempt}
       heading={heading}
       question={question}
       number={lesson.questions.indexOf(question) + 1}
       total={lesson.questions.length}
       done={run.answered}
-      answered={answered}
+      judgement={checked?.judgement ?? null}
       tryAgainText={recapStep ? 'Nochmals versuchen: Zuerst kurz nachlesen, dann kommt die Frage nochmals.' : undefined}
-      onChoose={choose}
+      onCheck={check}
       onContinue={proceed}
       onClose={onClose}
     />

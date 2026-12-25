@@ -1,4 +1,4 @@
-import type { Course, Question } from '../../src/content/course.ts'
+import { questionFactIds, type Course, type Question } from '../../src/content/course.ts'
 import type { WeightedExamRow } from '../../src/content/examPlan.ts'
 import type { Fact } from '../../src/content/facts/fact.ts'
 
@@ -12,7 +12,7 @@ export interface ContentCheck {
 /** Fragen a row needs: at least 3, or 3 times its expected exam questions. */
 export const minQuestions = (row: WeightedExamRow) => Math.max(3, Math.ceil(3 * row.expectedQuestions - 1e-9))
 
-/** Traceability (Schritt and Frage → Fakt → book page) and coverage (Fakten and Prüfungsraster rows). */
+/** Traceability (Schritt and answer → Fakt → book page) and coverage (Fakten and Prüfungsraster rows). */
 export function checkContent({ course, facts, rows }: { course: Course; facts: Fact[]; rows: WeightedExamRow[] }): ContentCheck {
   const problems: string[] = []
   const byId = new Map(facts.map((f) => [f.id, f]))
@@ -33,13 +33,15 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
   for (const lesson of lessons) for (const step of lesson.steps ?? []) cite(`Schritt ${step.id} (Lektion ${lesson.id})`, step.factIds)
 
   for (const q of questions) {
-    cite(`Frage ${q.id}`, q.factIds)
+    const right = q.answers.filter((a) => a.right).length
+    if (q.answers.length !== 3) problems.push(`Frage ${q.id} has ${q.answers.length} answers, needs 3`)
+    if (right < 1 || right > 2) problems.push(`Frage ${q.id} has ${right} right answers, needs 1 or 2`)
     if (!q.examRow || !rowIds.has(q.examRow)) problems.push(`Frage ${q.id} names unknown Prüfungsraster row ${q.examRow ?? '(none)'}`)
-    q.answers.forEach((_, i) => {
-      if (i === q.correct) return
-      const confused = q.confusedWith?.[i]
-      if (!confused) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names no Fakt it is confused with`)
-      else if (!byId.has(confused)) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names unknown Fakt ${confused}`)
+    q.answers.forEach((a, i) => {
+      cite(`Frage ${q.id} answer ${i + 1}`, a.factIds)
+      if (a.right) return
+      if (!a.confusedWith) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names no Fakt it is confused with`)
+      else if (!byId.has(a.confusedWith)) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names unknown Fakt ${a.confusedWith}`)
     })
   }
 
@@ -48,7 +50,7 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
     if (!f.source.bsv.art) problems.push(`Fakt ${f.id} has no BSV article`)
   }
 
-  const tested = new Set(questions.flatMap((q) => q.factIds ?? []))
+  const tested = new Set(questions.flatMap(questionFactIds))
   for (const f of facts) if (f.status === 'verified' && !tested.has(f.id)) problems.push(`Fakt ${f.id} is not tested by any Frage`)
 
   const gaps: string[] = []

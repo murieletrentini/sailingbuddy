@@ -21,7 +21,7 @@ function ourTexts(): { where: string; text: string }[] {
   const lessons = course.chapters.filter((c) => !c.placeholder).flatMap((c) => c.lessons)
   return [
     ...lessons.flatMap((l) => (l.steps ?? []).map((s) => ({ where: s.id, text: s.text }))),
-    ...lessons.flatMap((l) => l.questions.flatMap((q) => [{ where: q.id, text: q.text }, ...q.answers.map((a, i) => ({ where: `${q.id} answer ${i + 1}`, text: a }))])),
+    ...lessons.flatMap((l) => l.questions.flatMap((q) => [{ where: q.id, text: q.text }, ...q.answers.map((a, i) => ({ where: `${q.id} answer ${i + 1}`, text: a.text }))])),
     ...lessons.flatMap((l) => [...(l.steps ?? []).map((s) => s.scene), ...l.questions.map((q) => q.scene)].flatMap((sc) => (sc ? [{ where: `Szene in ${l.id}`, text: sc.alt }] : []))),
     ...factRegister.map((f) => ({ where: f.id, text: f.claim })),
   ]
