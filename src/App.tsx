@@ -6,9 +6,10 @@ import { createAppClock } from './clock/appClock'
 import { findLesson } from './content/course'
 import { course as appCourse } from './content/course.data'
 import { DevPage } from './dev/DevPage'
-import { buoyState, dueLessons, finishLesson, recordReview } from './progress/progress'
+import { buoyState, finishLesson, recordAnswer, startNewFacts } from './progress/progress'
 import { createProgressStore } from './progress/progressStore'
-import { startReview, startRun } from './progress/run'
+import { pickQuestions, resumablePortion, startPortion } from './progress/review'
+import { resumableRun, startRun } from './progress/run'
 import { LessonRun } from './run/LessonRun'
 import { ReviewRun } from './run/ReviewRun'
 import { deviceStorage } from './storage/browserStorage'
@@ -17,7 +18,11 @@ const course = appCourse
 
 export function App() {
   const clock = useMemo(() => createAppClock(deviceStorage), [])
-  const store = useMemo(() => createProgressStore(deviceStorage), [])
+  const store = useMemo(() => {
+    const opened = createProgressStore(deviceStorage, course)
+    opened.saveProgress(startNewFacts(course, opened.progress(), clock.today()))
+    return opened
+  }, [clock])
   const [route, navigate] = useRoute()
   const [, setVersion] = useState(0)
   const refresh = () => setVersion((v) => v + 1)
@@ -54,21 +59,24 @@ export function App() {
       return <Redirect href={hrefFor.chart} navigate={navigate} />
     }
     const practice = state !== 'open'
-    const saved = store.lessonRun()
-    const initial = !practice && saved?.lessonId === lesson.id ? saved : startRun(lesson)
+    const initial = (!practice && resumableRun(lesson, store.lessonRun())) || startRun(lesson)
     return (
       <LessonRun
         key={lesson.id}
         lesson={lesson}
         heading={practice ? `Übung · ${lesson.title}` : lesson.title}
         initial={initial}
+        onAnswered={(question, judgement) => {
+          // In a Lektion mistakes count, but only a Wiederholung moves Fakten up.
+          if (!practice) store.saveProgress(recordAnswer(store.progress(), question, judgement, clock.today(), { mayMoveUp: false }))
+        }}
         onSave={(run) => {
           if (!practice) store.saveLessonRun(run)
         }}
         endTitle={practice ? 'Übung geschafft' : 'Lektion geschafft'}
         onFinished={() => {
           if (practice) return
-          store.saveProgress(finishLesson(store.progress(), lesson.id, clock.today()))
+          store.saveProgress(finishLesson(course, store.progress(), lesson.id, clock.today()))
           store.saveLessonRun(null)
         }}
         onDone={() => {
@@ -84,26 +92,21 @@ export function App() {
   }
 
   if (route.name === 'review') {
-    let initial = store.reviewRun()
-    if (!initial) {
-      const due = dueLessons(course, progress, today)
-      const first = due.length > 0 ? findLesson(course, due[0]) : undefined
-      if (!first) {
-        return <Redirect href={hrefFor.chart} navigate={navigate} />
-      }
-      initial = { lessons: due, current: startReview(first) }
-      store.saveReviewRun(initial)
+    const saved = resumablePortion(course, store.reviewRun(), today)
+    const portion = saved ?? startPortion(course, progress, today)
+    if (!portion) {
+      return <Redirect href={hrefFor.chart} navigate={navigate} />
     }
     return (
       <ReviewRun
         course={course}
-        initial={initial}
+        initial={portion}
+        progress={store.progress}
+        today={clock.today}
+        onAnswered={(question, judgement, mayMoveUp) =>
+          store.saveProgress(recordAnswer(store.progress(), question, judgement, clock.today(), { mayMoveUp }))
+        }
         onSave={(run) => store.saveReviewRun(run)}
-        onLessonReviewed={(id, hadWrong) => store.saveProgress(recordReview(store.progress(), id, clock.today(), hadWrong))}
-        onFinished={() => {
-          setSailFrom(undefined)
-          toChart()
-        }}
         onClose={() => {
           setSailFrom(undefined)
           toChart()
@@ -112,11 +115,13 @@ export function App() {
     )
   }
 
+  const savedPortion = resumablePortion(course, store.reviewRun(), today)
   return (
     <SeaChart
       course={course}
       progress={progress}
       today={today}
+      reviewCount={savedPortion ? savedPortion.current.queue.length : pickQuestions(course, progress, today).length}
       storage={deviceStorage}
       sailFrom={sailFrom}
       onOpenLesson={(id) => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Lesson, Step } from '../content/course'
+import type { Lesson, Question, Step } from '../content/course'
 import { judge, type Judgement } from '../progress/judge'
-import { answer, currentQuestion, currentStep, isDone, nextStep, runPoints, stepFor, type QuestionRun } from '../progress/run'
+import { answer, currentQuestion, currentStep, isDone, isFirstAttempt, nextStep, runPoints, stepFor, type QuestionRun } from '../progress/run'
 import { EndScreen } from './EndScreen'
 import { QuestionScreen } from './QuestionScreen'
 import { StepScreen } from './StepScreen'
@@ -13,6 +13,10 @@ interface LessonRunProps {
   initial: QuestionRun
   /** A Wiederholung: after a mistake, the Schritt that teaches the misjudged Fakt comes first. */
   review?: boolean
+  /** Offers more after the end screen, e.g. another Tagesportion. */
+  onMore?(): void
+  /** Called with every answer, before onSave. */
+  onAnswered(question: Question, judgement: Judgement, firstAttempt: boolean): void
   /** Called after every answer, with the updated run. */
   onSave(run: QuestionRun): void
   /** The title of the end screen, and a line below the Punkte. */
@@ -26,7 +30,7 @@ interface LessonRunProps {
 }
 
 /** Runs one Lektion: its Schritte, then its Fragen; those not fully right come again at the end. */
-export function LessonRun({ lesson, heading, initial, review = false, endTitle, endNote, onSave, onFinished, onDone, onClose }: LessonRunProps) {
+export function LessonRun({ lesson, heading, initial, review = false, endTitle, endNote, onMore, onAnswered, onSave, onFinished, onDone, onClose }: LessonRunProps) {
   const [run, setRun] = useState(initial)
   const [checked, setChecked] = useState<{ questionId: string; judgement: Judgement } | null>(null)
   /** Counts the Fragen shown, so each one starts with empty ticks. */
@@ -60,6 +64,7 @@ export function LessonRun({ lesson, heading, initial, review = false, endTitle, 
         title={endTitle}
         points={runPoints(run, lesson)}
         note={endNote}
+        onMore={onMore}
         onContinue={() => {
           // A run saved after its last answer opens here without having been recorded.
           if (!finished) onFinished(run)
@@ -92,6 +97,7 @@ export function LessonRun({ lesson, heading, initial, review = false, endTitle, 
   function check(ticked: number[]) {
     if (checked || !question) return
     const judgement = judge(question, ticked)
+    onAnswered(question, judgement, isFirstAttempt(run))
     const next = answer(run, judgement)
     setRun(next)
     setChecked({ questionId: question.id, judgement })

@@ -6,7 +6,7 @@ import { Chip } from '../components/Chip'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { Wordmark } from '../components/Wordmark'
 import { chapterOf, type Course } from '../content/course'
-import { buoyState, dueLessons, lastReachableChapter, nextLesson, type BuoyState, type Progress } from '../progress/progress'
+import { buoyState, lastReachableChapter, nextLesson, type BuoyState, type Progress } from '../progress/progress'
 import type { DeviceStorage } from '../storage/deviceStorage'
 import { BoatIcon, BuoyIcon } from './BuoyIcon'
 import { buoyPositions, CHART_HEIGHT, CHART_WIDTH, ROUTE_ENTRY, ROUTE_EXIT, routePath, toPercent, type Point } from './layout'
@@ -27,6 +27,8 @@ interface SeaChartProps {
   course: Course
   progress: Progress
   today: Day
+  /** Fragen waiting in today's Wiederholung. */
+  reviewCount: number
   storage: DeviceStorage
   /** Lesson just finished: the boat sails from its buoy to the next one. */
   sailFrom?: string
@@ -35,13 +37,12 @@ interface SeaChartProps {
 }
 
 /** The Seekarte: one chapter's stretch of the Route at a time. */
-export function SeaChart({ course, progress, today, storage, sailFrom, onOpenLesson, onStartReview }: SeaChartProps) {
+export function SeaChart({ course, progress, today, reviewCount, storage, sailFrom, onOpenLesson, onStartReview }: SeaChartProps) {
   const next = nextLesson(course, progress)
   const boatChapter = next ? chapterOf(course, next.id) : course.chapters.length - 1
   const lastChapter = lastReachableChapter(course, progress)
   const [shown, setShown] = useState(boatChapter)
   const [hint, setHint] = useState<string | null>(null)
-  const due = dueLessons(course, progress, today)
 
   useEffect(() => {
     if (!hint) return
@@ -79,9 +80,9 @@ export function SeaChart({ course, progress, today, storage, sailFrom, onOpenLes
         <ThemeSwitch storage={storage} />
       </header>
 
-      {due.length > 0 && (
+      {reviewCount > 0 && (
         <button type="button" className={styles.banner} onClick={onStartReview}>
-          {due.length === 1 ? '1 Lektion zum Wiederholen' : `${due.length} Lektionen zum Wiederholen`}
+          {reviewCount === 1 ? '1 Frage zum Wiederholen' : `${reviewCount} Fragen zum Wiederholen`}
         </button>
       )}
 

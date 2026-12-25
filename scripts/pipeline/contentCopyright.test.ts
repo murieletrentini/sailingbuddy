@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { course } from '../../src/content/course.data.ts'
+import { allQuestions } from '../../src/content/course.ts'
 import { factRegister } from '../../src/content/facts/register.ts'
 import { allOcrTexts, hasBook } from '../book/pages.ts'
 import { FINGERPRINT_FILE, fingerprints, sharedSequences } from './copyright.ts'
@@ -21,8 +22,8 @@ function ourTexts(): { where: string; text: string }[] {
   const lessons = course.chapters.filter((c) => !c.placeholder).flatMap((c) => c.lessons)
   return [
     ...lessons.flatMap((l) => (l.steps ?? []).map((s) => ({ where: s.id, text: s.text }))),
-    ...lessons.flatMap((l) => l.questions.flatMap((q) => [{ where: q.id, text: q.text }, ...q.answers.map((a, i) => ({ where: `${q.id} answer ${i + 1}`, text: a.text }))])),
-    ...lessons.flatMap((l) => [...(l.steps ?? []).map((s) => s.scene), ...l.questions.map((q) => q.scene)].flatMap((sc) => (sc ? [{ where: `Szene in ${l.id}`, text: sc.alt }] : []))),
+    ...lessons.flatMap((l) => allQuestions(l).flatMap((q) => [{ where: q.id, text: q.text }, ...q.answers.map((a, i) => ({ where: `${q.id} answer ${i + 1}`, text: a.text }))])),
+    ...lessons.flatMap((l) => [...(l.steps ?? []).map((s) => s.scene), ...allQuestions(l).map((q) => q.scene)].flatMap((sc) => (sc ? [{ where: `Szene in ${l.id}`, text: sc.alt }] : []))),
     ...factRegister.map((f) => ({ where: f.id, text: f.claim })),
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answer, currentQuestion, currentStep, isDone, nextStep, runPoints, startReview, startRun, stepFor } from './run'
+import { answer, currentQuestion, currentStep, isDone, nextStep, resumableRun, runPoints, startReview, startRun, stepFor } from './run'
 
 const answers = (...factIds: string[]) => ['x', 'y', 'z'].map((text, i) => ({ text, right: i === 0, factIds }))
 /** What a Frage scored: 3 is fully right. */
@@ -22,7 +22,6 @@ describe('question run', () => {
     expect(currentQuestion(run)).toBe('c')
     run = answer(run, right)
     expect(isDone(run)).toBe(true)
-    expect(run.hadWrong).toBe(false)
   })
 
   it('queues a wrong question again at the end until it is right', () => {
@@ -35,7 +34,6 @@ describe('question run', () => {
     expect(isDone(run)).toBe(false)
     run = answer(run, right)
     expect(isDone(run)).toBe(true)
-    expect(run.hadWrong).toBe(true)
   })
 
   it('counts progress for the bar', () => {
@@ -79,7 +77,7 @@ describe('Lektion with Schritte', () => {
   })
 
   it('resumes a run saved before Schritte existed with its Fragen', () => {
-    const saved = { lessonId: '1.1', queue: ['b', 'c'], answered: 1, hadWrong: false }
+    const saved = { lessonId: '1.1', queue: ['b', 'c'], answered: 1 }
     expect(currentStep(saved, withSteps)).toBeUndefined()
     expect(currentQuestion(saved)).toBe('b')
   })
@@ -112,7 +110,21 @@ describe('points of a run', () => {
   })
 
   it('cover only the Fragen answered since the update, in a run saved before points existed', () => {
-    const saved = { lessonId: '1.1', queue: ['b', 'c'], answered: 1, hadWrong: false }
+    const saved = { lessonId: '1.1', queue: ['b', 'c'], answered: 1 }
     expect(runPoints(answer(answer(saved, scored(2)), right), lesson)).toEqual({ points: 5, of: 6 })
+  })
+})
+
+describe('a saved run', () => {
+  const saved = answer(startRun(lesson), right)
+
+  it('resumes in its own Lektion', () => {
+    expect(resumableRun(lesson, saved)).toBe(saved)
+    expect(resumableRun({ ...lesson, id: '1.2' }, saved)).toBeNull()
+    expect(resumableRun(lesson, null)).toBeNull()
+  })
+
+  it('does not resume when one of its Fragen no longer exists', () => {
+    expect(resumableRun({ ...lesson, questions: lesson.questions.slice(0, 2) }, saved)).toBeNull()
   })
 })

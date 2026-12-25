@@ -1,3 +1,4 @@
+import type { Day } from '../clock/appClock'
 import type { Lesson, Step } from '../content/course'
 import type { Judgement } from './judge'
 
@@ -8,28 +9,39 @@ export interface QuestionRun {
   queue: string[]
   /** Questions answered right so far. */
   answered: number
-  hadWrong: boolean
   /** Index of the Schritt shown; at or past the last one the Fragen run. Missing in runs saved before Schritte. */
   step?: number
   /** Exam points of the first attempt, per question id. Missing in runs saved before points existed. */
   points?: Record<string, number>
 }
 
-/** A Wiederholung run through every fällige Lektion, current one first. */
+/** One Tagesportion of a Wiederholung. */
 export interface ReviewRun {
-  lessons: string[]
+  /** The day it was put together; a portion is not resumed on a later day. */
+  day: Day
+  /** All its Frage ids, in the order they are asked. */
+  questions: string[]
   current: QuestionRun
 }
 
 /** A first run or Übungsdurchgang: the Schritte, then the Fragen. */
 export function startRun(lesson: Lesson): QuestionRun {
-  return { lessonId: lesson.id, queue: lesson.questions.map((q) => q.id), answered: 0, hadWrong: false, step: 0 }
+  return { lessonId: lesson.id, queue: lesson.questions.map((q) => q.id), answered: 0, step: 0 }
 }
 
 /** A Wiederholung: the Fragen only. */
 export function startReview(lesson: Lesson): QuestionRun {
   return { ...startRun(lesson), step: lesson.steps?.length ?? 0 }
 }
+
+/** The saved run if it belongs to this Lektion and all its Fragen still exist. */
+export function resumableRun(lesson: Lesson, saved: QuestionRun | null): QuestionRun | null {
+  if (saved?.lessonId !== lesson.id) return null
+  return saved.queue.every((id) => lesson.questions.some((q) => q.id === id)) ? saved : null
+}
+
+/** Whether the current Frage is asked for the first time in this run. */
+export const isFirstAttempt = (run: QuestionRun): boolean => run.points?.[run.queue[0]] === undefined
 
 /** The Schritt to show now, or undefined once the Fragen run. */
 export const currentStep = (run: QuestionRun, lesson: Lesson): Step | undefined =>
@@ -49,7 +61,7 @@ export function answer(run: QuestionRun, { full, points }: Pick<Judgement, 'full
   const [first, ...rest] = run.queue
   if (first === undefined) return run
   const scored = { ...run, points: { [first]: points, ...run.points } }
-  return full ? { ...scored, queue: rest, answered: run.answered + 1 } : { ...scored, queue: [...rest, first], hadWrong: true }
+  return full ? { ...scored, queue: rest, answered: run.answered + 1 } : { ...scored, queue: [...rest, first] }
 }
 
 /** Points of the run so far, out of one per answer of each Frage asked. */
