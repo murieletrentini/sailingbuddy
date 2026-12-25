@@ -1,19 +1,25 @@
 import { expect, test, type Page } from '@playwright/test'
 import { course } from '../src/content/course.data.ts'
-import { findLesson } from '../src/content/course.ts'
+import { findLesson, type Question } from '../src/content/course.ts'
 
 const first = findLesson(course, '1.1')!
 const second = findLesson(course, '1.2')!
 const steps = first.steps!.length
 const questions = first.questions.length
 
+/** Ticks every right answer of the question, or only a wrong one, and checks. */
+async function tickAndCheck(page: Page, question: Question, right: boolean) {
+  const ticks = right ? question.answers.filter((a) => a.right) : [question.answers.find((a) => !a.right)!]
+  for (const a of ticks) await page.getByRole('checkbox', { name: a.text, exact: true }).check()
+  await page.getByRole('button', { name: 'Antwort prüfen' }).click()
+}
+
 /** Answers the question on screen, right or wrong, and moves on. */
 async function answerQuestion(page: Page, right: boolean) {
   await expect(page.getByText(/· Frage \d+ von/)).toBeVisible()
   const text = await page.getByRole('heading', { level: 1 }).innerText()
   const question = first.questions.find((q) => q.text === text)!
-  const index = right ? question.correct : (question.correct + 1) % question.answers.length
-  await page.getByRole('button', { name: question.answers[index], exact: true }).click()
+  await tickAndCheck(page, question, right)
   await expect(page.getByRole('status')).toHaveText(right ? 'Richtig' : /Nochmals versuchen/)
   await page.getByRole('button', { name: 'Weiter' }).click()
   return question
@@ -30,6 +36,8 @@ async function finishLesson(page: Page) {
   await page.getByRole('button', { name: 'Weiter' }).click()
   await readSteps(page)
   for (let i = 0; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByText(`${questions * 3} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Fahrregeln' })).toBeVisible()
 }
 
@@ -65,6 +73,9 @@ test('a lesson shows its Schritte, then a wrong answer comes again until all are
   for (let i = 1; i < questions; i++) await answerQuestion(page, true)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(missed.text)
   await answerQuestion(page, true)
+  // One wrong tick and one missed answer cost two points; the second attempt earns none back
+  await expect(page.getByText(`${questions * 3 - 2} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
 
   await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
   await expect(page.getByRole('button', buoy(second.title, 'nächste Lektion'))).toBeVisible()
@@ -74,7 +85,7 @@ test('the feedback names the source in the book', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Weiter' }).click()
   await readSteps(page)
-  await page.getByRole('button', { name: first.questions[0].answers[first.questions[0].correct], exact: true }).click()
+  await tickAndCheck(page, first.questions[0], true)
   await expect(page.getByText(/^Quelle im Buch: Ziff\. 419\.4, S\. \d+$/)).toBeVisible()
 })
 
@@ -85,6 +96,17 @@ test('an unfinished lesson resumes after a reload', async ({ page }) => {
   await answerQuestion(page, true)
   await page.reload()
   await expect(page.getByText(`Frage 2 von ${questions}`)).toBeVisible()
+})
+
+test('a lesson counts as finished even if the app is closed on its end screen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await readSteps(page)
+  for (let i = 0; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByRole('heading', { name: 'Lektion geschafft' })).toBeVisible()
+  await page.goto('./#/')
+  await page.reload()
+  await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
 })
 
 test('the time jump brings the review, and a wrong answer shows its Schritt and sends it back to round 1', async ({ page }) => {

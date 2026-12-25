@@ -1,5 +1,5 @@
 import type { Scene } from '../scene/scene.ts'
-import type { Chapter, Question, Step } from './course.ts'
+import type { Answer, Chapter, Question, Step } from './course.ts'
 
 /**
  * Kapitel «Fahrregeln» (book Ziff. 419), pilot: the Vortritt rules of Ziff. 419.3 to 419.8.
@@ -15,21 +15,11 @@ const VORRANGSCHIFF = 'begriffe.201.vorrangschiff'
 const LUV = 'begriffe.201.luv'
 const SEGELSCHIFF = 'begriffe.201.segelschiff'
 
-type Option = [text: string, confusedWith: string | null]
+const right = (text: string, ...factIds: string[]): Answer => ({ text, right: true, factIds })
+/** A wrong answer: the Fakt it is confused with, then the Fakten that prove it false. */
+const wrong = (text: string, confusedWith: string, ...factIds: string[]): Answer => ({ text, right: false, confusedWith, factIds })
 
-/** A Frage: exactly one option has no confusion (the right answer). */
-function frage(id: string, text: string, options: Option[], factIds: string[], extra: Partial<Question> = {}): Question {
-  return {
-    id,
-    text,
-    answers: options.map(([t]) => t),
-    correct: options.findIndex(([, c]) => c === null),
-    confusedWith: options.map(([, c]) => c),
-    factIds,
-    examRow: ROW,
-    ...extra,
-  }
-}
+const frage = (id: string, text: string, answers: Answer[], extra: Partial<Question> = {}): Question => ({ id, text, answers, examRow: ROW, ...extra })
 
 const step = (id: string, text: string, factIds: string[], scene?: Scene): Step => ({ id, text, factIds, scene })
 
@@ -257,45 +247,45 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.1-q1', 'Ein Motorboot und ein Güterschiff kreuzen sich. Wer weicht aus?', [
-          ['Das Güterschiff, es ist schwerer zu steuern', V('4.e')],
-          ['Das Motorboot', null],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-        ], [V('4.b')], { scene: still(motorVsGueter, 'Ein Motorboot und ein Güterschiff, deren Kurse sich kreuzen.') }),
+          wrong('Das Güterschiff, es ist schwerer zu steuern', V('4.e'), V('4.b')),
+          right('Das Motorboot', V('4.b')),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.b')),
+        ], { scene: still(motorVsGueter, 'Ein Motorboot und ein Güterschiff, deren Kurse sich kreuzen.') }),
         frage('1.1-q2', 'Ein Segelschiff trifft auf einen Berufsfischer, der seine Fischereizeichen zeigt. Wer weicht aus?', [
-          ['Das Segelschiff', null],
-          ['Der Berufsfischer, Segelschiffe stehen höher', V('4.d')],
-          ['Wer den Wind von Backbord hat', V('7.a')],
-        ], [V('4.c'), V('4.d')]),
+          right('Das Segelschiff', V('4.c')),
+          wrong('Der Berufsfischer, Segelschiffe stehen höher', V('4.d'), V('4.c'), V('4.d')),
+          wrong('Wer den Wind von Backbord hat', V('7.a'), V('4.c')),
+        ]),
         frage('1.1-q3', 'Ein Ruderboot und ein Segelschiff ohne laufenden Motor kommen sich gefährlich nahe. Wer weicht aus?', [
-          ['Das Segelschiff, es zählt als Schiff mit Maschinenantrieb', SEGELSCHIFF],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-          ['Das Ruderboot', null],
-        ], [V('4.e2')], { scene: still(rowVsSail, 'Ein Ruderboot und ein Segelschiff kommen sich nahe.') }),
+          wrong('Das Segelschiff, es zählt als Schiff mit Maschinenantrieb', SEGELSCHIFF, V('4.e2'), SEGELSCHIFF),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e2')),
+          right('Das Ruderboot', V('4.e2')),
+        ], { scene: still(rowVsSail, 'Ein Ruderboot und ein Segelschiff kommen sich nahe.') }),
         frage('1.1-q4', 'Ein Motorboot nähert sich einem Ruderboot. Wer weicht aus?', [
-          ['Das Ruderboot, es ist wendiger', V('4.e2')],
-          ['Das Motorboot', null],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-        ], [V('4.e')], { scene: still(motorVsRow, 'Ein Motorboot nähert sich einem Ruderboot.') }),
+          wrong('Das Ruderboot, es ist wendiger', V('4.e2'), V('4.e')),
+          right('Das Motorboot', V('4.e')),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e')),
+        ], { scene: still(motorVsRow, 'Ein Motorboot nähert sich einem Ruderboot.') }),
         frage('1.1-q5', 'Ein Segelbrett und ein Ruderboot kommen sich nahe. Wer weicht aus?', [
-          ['Das Segelbrett', null],
-          ['Das Ruderboot, Segel gehen vor', V('4.e2')],
-          ['Beide halten nach Steuerbord', V('5.b')],
-        ], [V('4.f')]),
+          right('Das Segelbrett', V('4.f')),
+          wrong('Das Ruderboot, Segel gehen vor', V('4.e2'), V('4.f')),
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('4.f')),
+        ]),
         frage('1.1-q6', 'Wie zählt ein Schubverband, wenn es ums Ausweichen geht?', [
-          ['Wie ein Vorrangschiff', V('4.g')],
-          ['Wie ein Güterschiff', null],
-          ['Wie ein gewöhnliches Motorboot', V('5.a')],
-        ], [V('4.g')]),
+          wrong('Wie ein Vorrangschiff', V('4.g'), V('4.g')),
+          right('Wie ein Güterschiff', V('4.g')),
+          wrong('Wie ein gewöhnliches Motorboot', V('5.a'), V('4.g')),
+        ]),
         frage('1.1-q7', 'Wann gilt die Rangfolge nach der Art der Schiffe?', [
-          ['Nur bei Nacht', V('6.b')],
-          ['Nur wenn schon eine Kollision droht', V('8.g')],
-          ['Beim Begegnen und beim Überholen', null],
-        ], [V('4.scope')]),
+          wrong('Nur bei Nacht', V('6.b'), V('4.scope')),
+          wrong('Nur wenn schon eine Kollision droht', V('8.g'), V('4.scope')),
+          right('Beim Begegnen und beim Überholen', V('4.scope')),
+        ]),
         frage('1.1-q8', 'Ein Segelschiff hat die Segel gesetzt, fährt aber unter Motor. Es nähert sich einem Ruderboot. Wer weicht aus?', [
-          ['Das Ruderboot, Segelschiffe stehen höher', V('4.e2')],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-          ['Das Segelschiff', null],
-        ], [SEGELSCHIFF, V('4.e')]),
+          wrong('Das Ruderboot, Segelschiffe stehen höher', V('4.e2'), V('4.e'), SEGELSCHIFF),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e'), SEGELSCHIFF),
+          right('Das Segelschiff', V('4.e'), SEGELSCHIFF),
+        ]),
       ],
     },
     {
@@ -309,25 +299,25 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.2-q1', 'Was ist ein Vorrangschiff?', [
-          ['Ein Schiff, das gewerbsmässig Güter befördert', V('4.b')],
-          ['Ein Kursschiff oder ein Fahrgastschiff mit behördlichem Vorrang', null],
-          ['Jedes Segelschiff, das unter Segeln fährt', V('4.d')],
-        ], [VORRANGSCHIFF], { examRow: WORDS_ROW }),
+          wrong('Ein Schiff, das gewerbsmässig Güter befördert', V('4.b'), VORRANGSCHIFF),
+          right('Ein Kursschiff oder ein Fahrgastschiff mit behördlichem Vorrang', VORRANGSCHIFF),
+          wrong('Jedes Segelschiff, das unter Segeln fährt', V('4.d'), VORRANGSCHIFF),
+        ], { examRow: WORDS_ROW }),
         frage('1.2-q2', 'Ein Kursschiff kommt auf dein Segelschiff zu. Was tust du?', [
-          ['Ich mache die Wasserfläche in seiner Fahrtrichtung frei', null],
-          ['Ich halte Kurs, Segelschiffe haben Vortritt', V('4.d')],
-          ['Ich verlange mit zwei kurzen Tönen Platz', V('5.c')],
-        ], [V('4.a'), V('4.i')], { scene: still(sailVsKursschiff, 'Ein Kursschiff fährt auf ein Segelschiff zu.') }),
+          right('Ich mache die Wasserfläche in seiner Fahrtrichtung frei', V('4.a'), V('4.i')),
+          wrong('Ich halte Kurs, Segelschiffe haben Vortritt', V('4.d'), V('4.a')),
+          wrong('Ich verlange mit zwei kurzen Tönen Platz', V('5.c'), V('4.a'), V('4.i')),
+        ], { scene: still(sailVsKursschiff, 'Ein Kursschiff fährt auf ein Segelschiff zu.') }),
         frage('1.2-q3', 'Ein Kursschiff und ein anderes Vorrangschiff kreuzen sich. Wer hat Vortritt?', [
-          ['Das Schiff, das von Steuerbord kommt', V('5.a')],
-          ['Das Schiff, das überholt wird', V('6.a')],
-          ['Das Kursschiff', null],
-        ], [V('4.h')]),
+          wrong('Das Schiff, das von Steuerbord kommt', V('5.a'), V('4.h')),
+          wrong('Das Schiff, das überholt wird', V('6.a'), V('4.h')),
+          right('Das Kursschiff', V('4.h')),
+        ]),
         frage('1.2-q4', 'Ein Schiff mit blauem Blinklicht kreuzt den Weg eines Kursschiffs. Wer weicht aus?', [
-          ['Das Schiff mit dem blauen Blinklicht', V('4.a')],
-          ['Das Kursschiff', null],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-        ], [V('3.a')]),
+          wrong('Das Schiff mit dem blauen Blinklicht', V('4.a'), V('3.a')),
+          right('Das Kursschiff', V('3.a')),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('3.a')),
+        ]),
       ],
     },
     {
@@ -340,25 +330,25 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.3-q1', 'Die Kurse zweier Motorboote kreuzen sich. Boot A hat Boot B an seiner Steuerbordseite. Wer weicht aus?', [
-          ['Boot A', null],
-          ['Boot B, es hat A an Backbord', V('7.a')],
-          ['Beide halten nach Steuerbord', V('5.b')],
-        ], [V('5.a')], { scene: still(crossing, 'Zwei Motorboote A und B, deren Kurse sich kreuzen. B ist rechts von A.') }),
+          right('Boot A', V('5.a')),
+          wrong('Boot B, es hat A an Backbord', V('7.a'), V('5.a')),
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('5.a')),
+        ], { scene: still(crossing, 'Zwei Motorboote A und B, deren Kurse sich kreuzen. B ist rechts von A.') }),
         frage('1.3-q2', 'Zwei Motorboote fahren genau aufeinander zu. Was tun beide?', [
-          ['Beide halten nach Backbord', V('5.c')],
-          ['Das Boot mit Wind von Backbord weicht aus', V('7.a')],
-          ['Beide halten nach Steuerbord', null],
-        ], [V('5.b')]),
+          wrong('Beide halten nach Backbord', V('5.c'), V('5.b')),
+          wrong('Das Boot mit Wind von Backbord weicht aus', V('7.a'), V('5.b')),
+          right('Beide halten nach Steuerbord', V('5.b')),
+        ]),
         frage('1.3-q3', 'Du bist unsicher, ob ihr genau aufeinander zufahrt. Wovon gehst du aus?', [
-          ['Dass sich unsere Kurse nur kreuzen', V('5.a')],
-          ['Dass wir aufeinander zufahren', null],
-          ['Dass ich das andere Boot überhole', V('6.b')],
-        ], [V('5.b')]),
+          wrong('Dass sich unsere Kurse nur kreuzen', V('5.a'), V('5.b')),
+          right('Dass wir aufeinander zufahren', V('5.b')),
+          wrong('Dass ich das andere Boot überhole', V('6.b'), V('5.b')),
+        ]),
         frage('1.3-q4', 'Beim Anlegen möchtest du ein entgegenkommendes Motorboot Steuerbord an Steuerbord passieren. Was gilt?', [
-          ['Ich gebe zwei kurze Töne, das andere Boot antwortet gleich', null],
-          ['Ich weiche ohne Zeichen nach Backbord aus', V('5.b')],
-          ['Das geht nur, wenn ich das andere Boot überhole', V('6.a')],
-        ], [V('5.c')]),
+          right('Ich gebe zwei kurze Töne, das andere Boot antwortet gleich', V('5.c')),
+          wrong('Ich weiche ohne Zeichen nach Backbord aus', V('5.b'), V('5.c')),
+          wrong('Das geht nur, wenn ich das andere Boot überhole', V('6.a'), V('5.c')),
+        ]),
       ],
     },
     {
@@ -372,25 +362,25 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.4-q1', 'Boot A nähert sich Boot B von hinten. Nachts würde A von B nur das Hecklicht sehen. Beide sind Motorboote. Wer weicht aus?', [
-          ['Boot B, weil es überholt wird', V('6.a')],
-          ['Boot A', null],
-          ['Boot B, weil es A an Steuerbord hat', V('5.a')],
-        ], [V('6.a'), V('6.b')], { scene: still(overtaking, 'Boot A kommt von hinten an Boot B heran.') }),
+          wrong('Boot B, weil es überholt wird', V('6.a'), V('6.a')),
+          right('Boot A', V('6.a'), V('6.b')),
+          wrong('Boot B, weil es A an Steuerbord hat', V('5.a'), V('6.a'), V('6.b')),
+        ], { scene: still(overtaking, 'Boot A kommt von hinten an Boot B heran.') }),
         frage('1.4-q2', 'Ein Kursschiff überholt dein Motorboot. Wer weicht aus?', [
-          ['Das Kursschiff, weil es überholt', V('6.a')],
-          ['Keines, solange beide Abstand halten', V('8.d')],
-          ['Mein Motorboot', null],
-        ], [V('6.a'), V('4.a')]),
+          wrong('Das Kursschiff, weil es überholt', V('6.a'), V('4.a'), V('6.a')),
+          wrong('Keines, solange beide Abstand halten', V('8.d'), V('4.a')),
+          right('Mein Motorboot', V('4.a'), V('6.a')),
+        ]),
         frage('1.4-q3', 'Du überholst ein Motorboot. Später sieht es so aus, als würden sich eure Kurse kreuzen. Was gilt?', [
-          ['Jetzt gilt die Regel für kreuzende Kurse', V('5.a')],
-          ['Ich bleibe der Überholende und weiche weiter aus', null],
-          ['Jetzt muss das andere Boot ausweichen', V('6.a')],
-        ], [V('6.c')]),
+          wrong('Jetzt gilt die Regel für kreuzende Kurse', V('5.a'), V('6.c')),
+          right('Ich bleibe der Überholende und weiche weiter aus', V('6.c')),
+          wrong('Jetzt muss das andere Boot ausweichen', V('6.a'), V('6.c')),
+        ]),
         frage('1.4-q4', 'Wann überholst du ein anderes Boot?', [
-          ['Wenn ich nachts von ihm nur das Hecklicht sehen würde', null],
-          ['Wenn ich schneller fahre als das andere Boot', V('6.a')],
-          ['Wenn das andere Boot an meiner Steuerbordseite ist', V('5.a')],
-        ], [V('6.b')]),
+          right('Wenn ich nachts von ihm nur das Hecklicht sehen würde', V('6.b')),
+          wrong('Wenn ich schneller fahre als das andere Boot', V('6.a'), V('6.b')),
+          wrong('Wenn das andere Boot an meiner Steuerbordseite ist', V('5.a'), V('6.b')),
+        ]),
       ],
     },
     {
@@ -403,25 +393,25 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.5-q1', 'Zwei Segelschiffe nähern sich. A hat den Wind von Backbord, B von Steuerbord. Wer weicht aus?', [
-          ['B, weil es weiter in Luv ist', V('7.b')],
-          ['A', null],
-          ['Wer das andere an Steuerbord hat', V('5.a')],
-        ], [V('7.a')], { scene: still(differentSides, 'Zwei Segelschiffe A und B nähern sich, mit dem Wind von verschiedenen Seiten.') }),
+          wrong('B, weil es weiter in Luv ist', V('7.b'), V('7.a')),
+          right('A', V('7.a')),
+          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('7.a')),
+        ], { scene: still(differentSides, 'Zwei Segelschiffe A und B nähern sich, mit dem Wind von verschiedenen Seiten.') }),
         frage('1.5-q2', 'Zwei Segelschiffe haben den Wind von derselben Seite. Wer weicht aus?', [
-          ['Das Schiff, das weiter in Luv ist', null],
-          ['Das Schiff, das weiter in Lee ist', V('7.c')],
-          ['Das Schiff mit Wind von Backbord', V('7.a')],
-        ], [V('7.b')], { scene: still(sameSide, 'Zwei Segelschiffe mit dem Wind von derselben Seite, eines weiter in Luv.') }),
+          right('Das Schiff, das weiter in Luv ist', V('7.b')),
+          wrong('Das Schiff, das weiter in Lee ist', V('7.c'), V('7.b')),
+          wrong('Das Schiff mit Wind von Backbord', V('7.a'), V('7.b')),
+        ], { scene: still(sameSide, 'Zwei Segelschiffe mit dem Wind von derselben Seite, eines weiter in Luv.') }),
         frage('1.5-q3', 'Wo liegt bei einem Segelschiff die Luvseite?', [
-          ['Auf der Seite, auf der das Grosssegel steht', V('7.c')],
-          ['Immer auf der Steuerbordseite', V('7.a')],
-          ['Gegenüber dem gesetzten Grosssegel', null],
-        ], [V('7.c')]),
+          wrong('Auf der Seite, auf der das Grosssegel steht', V('7.c'), V('7.c')),
+          wrong('Immer auf der Steuerbordseite', V('7.a'), V('7.c')),
+          right('Gegenüber dem gesetzten Grosssegel', V('7.c')),
+        ]),
         frage('1.5-q4', 'Ein Segelschiff hat sein Grosssegel auf der Steuerbordseite. Von wo kommt der Wind?', [
-          ['Von Steuerbord', V('7.c')],
-          ['Von Backbord', null],
-          ['Von hinten, wie beim Überholen', V('6.b')],
-        ], [LUV, V('7.c')], { scene: still(luvSide, 'Ein Segelschiff mit dem Grosssegel auf der Steuerbordseite.') }),
+          wrong('Von Steuerbord', V('7.c'), V('7.c'), LUV),
+          right('Von Backbord', V('7.c'), LUV),
+          wrong('Von hinten, wie beim Überholen', V('6.b'), V('7.c'), LUV),
+        ], { scene: still(luvSide, 'Ein Segelschiff mit dem Grosssegel auf der Steuerbordseite.') }),
       ],
     },
     {
@@ -436,40 +426,40 @@ export const fahrregeln: Chapter = {
       ],
       questions: [
         frage('1.6-q1', 'Du musst einem Schleppverband ausweichen. Welchen Abstand hältst du mindestens?', [
-          ['200 m', V('8.c')],
-          ['Es gibt keine feste Zahl', V('8.d')],
-          ['50 m', null],
-        ], [V('8.b')]),
+          wrong('200 m', V('8.c'), V('8.b')),
+          wrong('Es gibt keine feste Zahl', V('8.d'), V('8.b')),
+          right('50 m', V('8.b')),
+        ]),
         frage('1.6-q2', 'Du fährst hinter einem Berufsfischer mit Fischereizeichen durch. Welcher Abstand gilt mindestens?', [
-          ['200 m', null],
-          ['50 m', V('8.b')],
-          ['Es gibt keine feste Zahl', V('8.d')],
-        ], [V('8.c')], { scene: still(asternOfFischer, 'Ein Motorboot fährt hinter einem Berufsfischer mit Fischereizeichen durch.') }),
+          right('200 m', V('8.c')),
+          wrong('50 m', V('8.b'), V('8.c')),
+          wrong('Es gibt keine feste Zahl', V('8.d'), V('8.c')),
+        ], { scene: still(asternOfFischer, 'Ein Motorboot fährt hinter einem Berufsfischer mit Fischereizeichen durch.') }),
         frage('1.6-q3', 'Welchen Abstand hältst du zu einem Vorrangschiff?', [
-          ['Mindestens 50 m', V('8.b')],
-          ['So viel, dass es weder behindert noch gefährdet wird', null],
-          ['Mindestens 200 m', V('8.c')],
-        ], [V('8.d')]),
+          wrong('Mindestens 50 m', V('8.b'), V('8.d')),
+          right('So viel, dass es weder behindert noch gefährdet wird', V('8.d')),
+          wrong('Mindestens 200 m', V('8.c'), V('8.d')),
+        ]),
         frage('1.6-q4', 'Wer hält die Abstände, soweit es geht, auch zu Schleppangelfischern mit Zeichen ein?', [
-          ['Güterschiffe und Schubverbände', V('8.f')],
-          ['Vergnügungsschiffe und Sportboote', null],
-          ['Nur Vorrangschiffe', V('8.d')],
-        ], [V('8.e')]),
+          wrong('Güterschiffe und Schubverbände', V('8.f'), V('8.e')),
+          right('Vergnügungsschiffe und Sportboote', V('8.e')),
+          wrong('Nur Vorrangschiffe', V('8.d'), V('8.e')),
+        ]),
         frage('1.6-q5', 'Ein Güterschiff fährt hinter einem Berufsfischer durch. Welcher Abstand gilt, soweit es geht?', [
-          ['Mindestens 200 m', null],
-          ['Mindestens 50 m', V('8.b')],
-          ['Keiner, Güterschiffe haben Vorrang', V('4.b')],
-        ], [V('8.f')]),
+          right('Mindestens 200 m', V('8.f')),
+          wrong('Mindestens 50 m', V('8.b'), V('8.f')),
+          wrong('Keiner, Güterschiffe haben Vorrang', V('4.b'), V('8.f')),
+        ]),
         frage('1.6-q6', 'Es droht ein Zusammenstoss, der Mindestabstand ist aber noch eingehalten. Was gilt?', [
-          ['Zuerst gelten die Abstandsregeln', V('8.b')],
-          ['Wer den Abstand hält, muss nicht ausweichen', V('8.a')],
-          ['Die Ausweichregeln gelten trotzdem ganz', null],
-        ], [V('8.g')]),
+          wrong('Zuerst gelten die Abstandsregeln', V('8.b'), V('8.g')),
+          wrong('Wer den Abstand hält, muss nicht ausweichen', V('8.a'), V('8.g')),
+          right('Die Ausweichregeln gelten trotzdem ganz', V('8.g')),
+        ]),
         frage('1.6-q7', 'Was lässt ein Boot, das ausweichen muss, dem anderen?', [
-          ['Genug Raum für Kurs und Manöver', null],
-          ['Immer genau 50 m Abstand', V('8.b')],
-          ['Seine Steuerbordseite frei', V('5.c')],
-        ], [V('8.a')]),
+          right('Genug Raum für Kurs und Manöver', V('8.a')),
+          wrong('Immer genau 50 m Abstand', V('8.b'), V('8.a')),
+          wrong('Seine Steuerbordseite frei', V('5.c'), V('8.a')),
+        ]),
       ],
     },
   ],

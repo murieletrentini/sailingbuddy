@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkContent } from '../../scripts/pipeline/checks.ts'
 import { kindLabel, LARGE, type Point, type Scene, type SceneBoat } from '../scene/scene.ts'
+import { questionFactIds } from './course.ts'
 import { course } from './course.data.ts'
 import { examPlan } from './examPlan.ts'
 import { fahrregeln } from './fahrregeln.ts'
@@ -33,7 +34,7 @@ const windVector = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -M
 
 const scenes: { owner: string; scene: Scene; factIds: string[] }[] = fahrregeln.lessons.flatMap((l) => [
   ...(l.steps ?? []).flatMap((s) => (s.scene ? [{ owner: s.id, scene: s.scene, factIds: s.factIds }] : [])),
-  ...l.questions.flatMap((q) => (q.scene ? [{ owner: q.id, scene: q.scene, factIds: q.factIds ?? [] }] : [])),
+  ...l.questions.flatMap((q) => (q.scene ? [{ owner: q.id, scene: q.scene, factIds: questionFactIds(q) }] : [])),
 ])
 
 describe('Szenen of the Kapitel Fahrregeln', () => {
@@ -177,13 +178,5 @@ describe('the course data', () => {
       questions: lessons.flatMap((l) => l.questions.map((q) => q.id)),
     }
     for (const [name, ids] of Object.entries(groups)) expect(new Set(ids).size, name).toBe(ids.length)
-  })
-
-  it('gives every Frage three answers with exactly one right', () => {
-    for (const q of fahrregeln.lessons.flatMap((l) => l.questions)) {
-      expect(q.answers, q.id).toHaveLength(3)
-      expect(q.correct, q.id).toBeGreaterThanOrEqual(0)
-      expect(q.confusedWith?.filter((c) => c === null), q.id).toHaveLength(1)
-    }
   })
 })

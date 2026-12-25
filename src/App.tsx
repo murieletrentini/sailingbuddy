@@ -65,12 +65,14 @@ export function App() {
         onSave={(run) => {
           if (!practice) store.saveLessonRun(run)
         }}
+        endTitle={practice ? 'Übung geschafft' : 'Lektion geschafft'}
+        onFinished={() => {
+          if (practice) return
+          store.saveProgress(finishLesson(store.progress(), lesson.id, clock.today()))
+          store.saveLessonRun(null)
+        }}
         onDone={() => {
-          if (!practice) {
-            store.saveProgress(finishLesson(store.progress(), lesson.id, clock.today()))
-            store.saveLessonRun(null)
-            setSailFrom(lesson.id)
-          } else setSailFrom(undefined)
+          setSailFrom(practice ? undefined : lesson.id)
           toChart()
         }}
         onClose={() => {

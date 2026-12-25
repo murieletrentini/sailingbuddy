@@ -7,7 +7,7 @@ import { answer, startRun } from './run'
 const lesson = {
   id: '1.1',
   title: 'Lektion 1.1',
-  questions: ['a', 'b'].map((id) => ({ id, text: id, answers: ['x'], correct: 0 })),
+  questions: ['a', 'b'].map((id) => ({ id, text: id, answers: [{ text: 'x', right: true }] })),
 }
 
 describe('progress store', () => {
@@ -22,12 +22,13 @@ describe('progress store', () => {
     const storage = createDeviceStorage(localStorage)
     const store = createProgressStore(storage)
     store.saveProgress(finishLesson({}, '1.1', '2026-12-14'))
-    store.saveLessonRun(answer(startRun(lesson), true))
+    store.saveLessonRun(answer(startRun(lesson), { full: true, points: 1 }))
     store.saveReviewRun({ lessons: ['1.1'], current: startRun(lesson) })
 
     const reopened = createProgressStore(storage)
     expect(reopened.progress()['1.1']).toEqual({ round: 1, due: '2026-12-15' })
     expect(reopened.lessonRun()?.queue).toEqual(['b'])
+    expect(reopened.lessonRun()?.points).toEqual({ a: 1 })
     expect(reopened.reviewRun()?.lessons).toEqual(['1.1'])
   })
 
