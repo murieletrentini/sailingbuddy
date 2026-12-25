@@ -18,7 +18,11 @@ export function pickQuestions(course: Course, progress: Progress, today: Day, li
   const due = Object.entries(progress.facts)
     .flatMap(([id, fact]) => (isDue(fact, today) ? [{ id, due: fact.due }] : []))
     .sort((a, b) => a.due.localeCompare(b.due))
+  const reworded = new Set(finishedLessons(course, progress).flatMap((l) => l.reviewQuestions ?? []))
   const lastShown = (q: Question) => progress.shown[q.id] ?? ''
+  // On a tie the reworded Frage wins: the others were already seen in the Lektion.
+  const isStaler = (a: Question, b: Question) =>
+    lastShown(a) < lastShown(b) || (lastShown(a) === lastShown(b) && reworded.has(a) && !reworded.has(b))
 
   const picked = new Set<Question>()
   const covered = new Set<string>()
@@ -27,7 +31,7 @@ export function pickQuestions(course: Course, progress: Progress, today: Day, li
     if (covered.has(id)) continue
     const candidates = questions.filter((q) => questionFactIds(q).includes(id))
     if (candidates.length === 0) continue
-    const question = candidates.reduce((oldest, q) => (lastShown(q) < lastShown(oldest) ? q : oldest))
+    const question = candidates.reduce((oldest, q) => (isStaler(q, oldest) ? q : oldest))
     picked.add(question)
     for (const f of questionFactIds(question)) covered.add(f)
   }

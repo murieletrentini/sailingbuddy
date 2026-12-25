@@ -32,12 +32,17 @@ describe('picking the Fragen of a Tagesportion', () => {
     expect(ids(progress({ facts, shown: { q1: '2026-12-10', r1: '2026-12-12' } }))).toEqual(['q1'])
   })
 
+  it('prefers the reworded Frage when neither has a day, as in progress from the older version', () => {
+    // The Fragen of a finished Lektion were seen in it, even if no day was saved
+    expect(ids(progress({ facts: { a: due() } }))).toEqual(['r1'])
+  })
+
   it('takes Fragen from finished Lektionen only', () => {
     expect(ids(progress({ finished: ['1.1'], facts: { b: due(), c: due() } }))).toEqual(['q2'])
   })
 
   it('ignores a Fakt that no Frage tests any more', () => {
-    expect(ids(progress({ facts: { gone: due(), a: due() } }))).toEqual(['q1'])
+    expect(ids(progress({ facts: { gone: due(), d: due() } }))).toEqual(['q4'])
   })
 
   it('stops at 10 Fragen, longest overdue first', () => {
@@ -78,7 +83,7 @@ describe('picking the Fragen of a Tagesportion', () => {
 })
 
 describe('a Tagesportion', () => {
-  const p = progress({ facts: { a: due(), d: due() } })
+  const p = progress({ facts: { b: due(), d: due() } })
 
   it('is empty-handed when nothing is due', () => {
     expect(startPortion(course, progress({}), monday)).toBeNull()
@@ -86,7 +91,7 @@ describe('a Tagesportion', () => {
 
   it('is resumed on the same day with the Fragen it started with', () => {
     const portion = startPortion(course, p, monday)!
-    expect(portion).toMatchObject({ day: monday, questions: ['q1', 'q4'], current: { queue: ['q1', 'q4'] } })
+    expect(portion).toMatchObject({ day: monday, questions: ['q2', 'q4'], current: { queue: ['q2', 'q4'] } })
     const half = { ...portion, current: answer(portion.current, { full: false, points: 1 }) }
     expect(resumablePortion(course, half, monday)).toBe(half)
   })
