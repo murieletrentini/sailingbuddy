@@ -73,8 +73,8 @@ test('a lesson shows its Schritte, then a wrong answer comes again until all are
   for (let i = 1; i < questions; i++) await answerQuestion(page, true)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(missed.text)
   await answerQuestion(page, true)
-  // One wrong tick and one missed answer cost two points; the second attempt earns none back
-  await expect(page.getByText(`${questions * 3 - 2} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+  // Frage 1.1-q1 has two right answers: a wrong tick and two missed answers cost all three points, and the second attempt earns none back
+  await expect(page.getByText(`${questions * 3 - 3} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
 
   await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
@@ -130,8 +130,8 @@ test('the time jump brings the review, and a mistake shows its Schritt and bring
   await expect(page.getByText(/^Wiederholung · Frage 1 von/)).toBeVisible()
   await answerQuestion(page, false)
   await expect(page.getByText('Nochmals nachlesen')).toBeVisible()
-  // Frage 1.1-q1 tests the Güterschiff Fakt, taught in the second Schritt
-  await expect(page.getByText(first.steps![1].text)).toBeVisible()
+  // The reworded Fragen come first; 1.1-w1 tests when the Rangfolge applies, taught in the first Schritt
+  await expect(page.getByText(first.steps![0].text)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
 
   // Closing the app in between keeps the place, and the missed Frage still returns

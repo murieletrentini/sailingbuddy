@@ -31,7 +31,7 @@ The user's decisions from the grilling on 2026-12-24, with the reason where one 
 - **A Fakt's schedule starts with the first finished Lektion whose Fragen test it.** `419-4.a` is taught in 1.1 but first tested in 1.2, so it starts with 1.2.
 - **Cap of 10 Fragen**, longest overdue first, with an offer to continue. Chosen with the simulation: after two weeks away about 14 Fragen a day for three days, returns included. Simulate again when Kapitel are added.
 - **Bodensee:** Fragen name the exception («ausserhalb des Bodensees») where Ziff. 419.4 and 419.8 make it. It matters: on the Bodensee at least 50 m to Vorrangschiffe are required (Ziff. 902.5, BSO 6.06), so `419-8.d` is wrong there.
-- **Genfersee:** the Schleppangel Fragen say «ausserhalb des Genfersees», because there 200 m behind and 50 m to the sides are mandatory (Ziff. 901.7, RSG 77), not "as far as possible" (`419-8.e`).
+- **Genfersee:** the Schleppangel Fragen say «ausserhalb von Bodensee und Genfersee». The distances they refer to have the Bodensee exception, and the Genfersee is named because there 200 m behind and 50 m to the sides are mandatory (Ziff. 901.7, RSG 77), not "as far as possible" (`419-8.e`).
 - **fast-check** is added as a development dependency for property-based tests (user's go-ahead).
 
 Following from these, to confirm when skimming:
@@ -75,7 +75,7 @@ Following from these, to confirm when skimming:
 - If a finished Lektion later tests a Fakt without a state (new content), that Fakt enters Runde 1.
 
 ### 6. Building a Wiederholung
-- Take the fällige Fakten, longest overdue first. For each one not yet covered, pick the Frage that was shown longest ago and has an option for that Fakt, from finished Lektionen only. Stop at 10 Fragen.
+- Take the fällige Fakten, longest overdue first. For each one not yet covered, pick the Frage that was shown longest ago and has an option for that Fakt, from finished Lektionen only. On a tie, such as progress saved by the older version without days, the reworded Frage wins. Stop at 10 Fragen.
 - The Fragen then run in Route order.
 - A Frage below 3 of 3 returns at the end. First the Schritt that teaches the misjudged Fakt is shown.
 - At the end, if Fakten are still fällig: «Weitere Fragen» or back to the Seekarte.
@@ -95,7 +95,7 @@ Following from these, to confirm when skimming:
 ## Tests
 
 Automated, written first:
-- **Options:** one or two right per Frage; every option cites at least one verified Fakt; every wrong option names its confusion; every Fakt has at least two Fragen, one of them only for Wiederholungen; Bodensee and Genfersee named wherever an option relies on a Fakt with that exception; key positions spread.
+- **Options:** one or two right per Frage; every option cites at least one verified Fakt; every wrong option names its confusion; every Fakt has at least two Fragen, one of them only for Wiederholungen; reworded Fragen do not count toward the exam coverage of a row; Bodensee and Genfersee named wherever an option relies on a Fakt with that exception; key positions spread.
 - **Copyright guard** over all new texts, locally and in CI.
 - **Points:** every combination of ticks for one and two right answers, including blank; the schedule gives the same result whatever the points are.
 - **Schedule, property-based:** gaps are only 1, 3 or 7 days; a mistake always ends in Runde 1 due tomorrow; a Fakt not due never moves up; the order of answers on a day does not change a reset; a portion never exceeds 10 Fragen and leaves out only Fakten at least as recently due as those covered.

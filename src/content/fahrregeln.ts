@@ -3,7 +3,8 @@ import type { Answer, Chapter, Question, Step } from './course.ts'
 
 /**
  * Kapitel «Fahrregeln» (book Ziff. 419), pilot: the Vortritt rules of Ziff. 419.3 to 419.8.
- * Every Schritt and Frage cites Fakten from the Faktenregister (ADR 0003); the text is our own wording (ADR 0002).
+ * Every Schritt and Antwort cites Fakten from the Faktenregister (ADR 0003); the text is our own wording (ADR 0002).
+ * Fragen -q run in the Lektion; Fragen -w are reworded ones that only appear in Wiederholungen, one per Fakt.
  */
 
 const ROW = 'r419-vortritt'
@@ -246,45 +247,92 @@ export const fahrregeln: Chapter = {
         step('1.1-s7', 'Verbände zählen wie Schiffe einer Stufe: Ein Schleppverband zählt als Vorrangschiff, ein Schubverband als Güterschiff.', [V('4.g')], motorVsSchlepp),
       ],
       questions: [
-        frage('1.1-q1', 'Ein Motorboot und ein Güterschiff kreuzen sich. Wer weicht aus?', [
-          wrong('Das Güterschiff, es ist schwerer zu steuern', V('4.e'), V('4.b')),
-          right('Das Motorboot', V('4.b')),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.b')),
-        ], { scene: still(motorVsGueter, 'Ein Motorboot und ein Güterschiff, deren Kurse sich kreuzen.') }),
-        frage('1.1-q2', 'Ein Segelschiff trifft auf einen Berufsfischer, der seine Fischereizeichen zeigt. Wer weicht aus?', [
-          right('Das Segelschiff', V('4.c')),
-          wrong('Der Berufsfischer, Segelschiffe stehen höher', V('4.d'), V('4.c'), V('4.d')),
-          wrong('Wer den Wind von Backbord hat', V('7.a'), V('4.c')),
+        frage('1.1-q1', 'Welche dieser Schiffe müssen einem Güterschiff ausweichen?', [
+          right('Ein Motorboot', V('4.b')),
+          wrong('Ein Vorrangschiff', V('4.a'), V('4.b')),
+          right('Ein Segelschiff unter Segeln', V('4.b')),
         ]),
-        frage('1.1-q3', 'Ein Ruderboot und ein Segelschiff ohne laufenden Motor kommen sich gefährlich nahe. Wer weicht aus?', [
-          wrong('Das Segelschiff, es zählt als Schiff mit Maschinenantrieb', SEGELSCHIFF, V('4.e2'), SEGELSCHIFF),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e2')),
-          right('Das Ruderboot', V('4.e2')),
-        ], { scene: still(rowVsSail, 'Ein Ruderboot und ein Segelschiff kommen sich nahe.') }),
-        frage('1.1-q4', 'Ein Motorboot nähert sich einem Ruderboot. Wer weicht aus?', [
-          wrong('Das Ruderboot, es ist wendiger', V('4.e2'), V('4.e')),
-          right('Das Motorboot', V('4.e')),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e')),
+        frage('1.1-q2', 'Ein Berufsfischer zeigt seine Fischereizeichen. Wer muss ihm ausweichen?', [
+          wrong('Ein Güterschiff', V('4.b'), V('4.c')),
+          wrong('Ein Vorrangschiff', V('4.a'), V('4.c')),
+          right('Ein Segelschiff unter Segeln', V('4.c')),
+        ]),
+        frage('1.1-q3', 'Ein Segelschiff ist unter Segeln unterwegs, sein Motor ist aus. Wer muss ihm ausweichen?', [
+          wrong('Ein Berufsfischer mit Fischereizeichen', V('4.c'), V('4.d')),
+          right('Ein Motorboot', V('4.d')),
+          right('Ein Ruderboot', V('4.e2')),
+        ]),
+        frage('1.1-q4', 'Ein Motorboot nähert sich einem Ruderboot. Was gilt?', [
+          wrong('Es zählt, wer das andere an Steuerbord hat', V('5.a'), V('4.e')),
+          right('Das Motorboot weicht aus', V('4.e')),
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('4.e')),
         ], { scene: still(motorVsRow, 'Ein Motorboot nähert sich einem Ruderboot.') }),
-        frage('1.1-q5', 'Ein Segelbrett und ein Ruderboot kommen sich nahe. Wer weicht aus?', [
-          right('Das Segelbrett', V('4.f')),
-          wrong('Das Ruderboot, Segel gehen vor', V('4.e2'), V('4.f')),
-          wrong('Beide halten nach Steuerbord', V('5.b'), V('4.f')),
+        frage('1.1-q5', 'Ein Segelbrett kommt einem anderen Schiff nahe. Was gilt?', [
+          right('Es weicht einem Ruderboot aus', V('4.f')),
+          wrong('Es steht in der Rangfolge auf der Stufe der Segelschiffe', V('4.d'), V('4.f')),
+          right('Es weicht einem Motorboot aus', V('4.f')),
         ]),
-        frage('1.1-q6', 'Wie zählt ein Schubverband, wenn es ums Ausweichen geht?', [
-          wrong('Wie ein Vorrangschiff', V('4.g'), V('4.g')),
-          right('Wie ein Güterschiff', V('4.g')),
-          wrong('Wie ein gewöhnliches Motorboot', V('5.a'), V('4.g')),
+        frage('1.1-q6', 'Ausserhalb des Bodensees: Wie zählen Verbände, wenn es ums Ausweichen geht?', [
+          right('Ein Schubverband zählt als Güterschiff', V('4.g')),
+          wrong('Ein Schleppverband zählt als Güterschiff', V('4.g'), V('4.g')),
+          wrong('Ein Schubverband zählt als gewöhnliches Motorschiff', V('5.a'), V('4.g')),
         ]),
         frage('1.1-q7', 'Wann gilt die Rangfolge nach der Art der Schiffe?', [
-          wrong('Nur bei Nacht', V('6.b'), V('4.scope')),
-          wrong('Nur wenn schon eine Kollision droht', V('8.g'), V('4.scope')),
-          right('Beim Begegnen und beim Überholen', V('4.scope')),
+          right('Wenn sich zwei Schiffe begegnen', V('4.scope')),
+          right('Wenn ein Schiff ein anderes überholt', V('4.scope')),
+          wrong('Erst wenn ein Zusammenstoss droht', V('5.a'), V('4.scope')),
         ]),
-        frage('1.1-q8', 'Ein Segelschiff hat die Segel gesetzt, fährt aber unter Motor. Es nähert sich einem Ruderboot. Wer weicht aus?', [
-          wrong('Das Ruderboot, Segelschiffe stehen höher', V('4.e2'), V('4.e'), SEGELSCHIFF),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('4.e'), SEGELSCHIFF),
-          right('Das Segelschiff', V('4.e'), SEGELSCHIFF),
+        frage('1.1-q8', 'Ein Segelschiff hat die Segel gesetzt, fährt aber unter Motor. Es nähert sich einem Ruderboot. Was gilt?', [
+          right('Das Segelschiff zählt als Schiff mit Maschinenantrieb', SEGELSCHIFF),
+          wrong('Es zählt, wer das andere an Steuerbord hat', V('5.a'), V('4.e')),
+          right('Das Segelschiff weicht dem Ruderboot aus', V('4.e'), SEGELSCHIFF),
+        ]),
+      ],
+      reviewQuestions: [
+        frage('1.1-w1', 'Ein Motorboot und ein Segelschiff unter Segeln begegnen sich. Wonach richtet sich, wer ausweicht?', [
+          wrong('Danach, wer langsamer fährt', V('6.a'), V('4.scope')),
+          wrong('Danach, wer das andere an Steuerbord hat', V('5.a'), V('4.scope')),
+          right('Nach der Rangfolge der Schiffsarten', V('4.scope')),
+        ]),
+        frage('1.1-w2', 'Dein Motorboot und ein Güterschiff kreuzen sich. Was tust du?', [
+          wrong('Ich halte Kurs, falls ich von Steuerbord komme', V('5.a'), V('4.b')),
+          right('Ich weiche dem Güterschiff aus', V('4.b')),
+          wrong('Ich halte Kurs, falls ich schneller bin', V('6.a'), V('4.b')),
+        ], { scene: still(motorVsGueter, 'Ein Motorboot und ein Güterschiff, deren Kurse sich kreuzen.') }),
+        frage('1.1-w3', 'Du bist unter Segeln unterwegs und kommst einem Berufsfischer mit Fischereizeichen nahe. Was gilt?', [
+          right('Ich weiche ihm aus', V('4.c')),
+          right('Auch ein Motorboot müsste ihm ausweichen', V('4.c')),
+          wrong('Auch ein Vorrangschiff müsste ihm ausweichen', V('4.a'), V('4.c')),
+        ], { scene: still(sailVsFischer, 'Ein Segelschiff kommt einem Berufsfischer mit Fischereizeichen nahe.') }),
+        frage('1.1-w4', 'Vor wem hat ein Segelschiff unter Segeln Vortritt?', [
+          wrong('Vor einem Güterschiff', V('4.b'), V('4.d')),
+          right('Vor einem Motorboot', V('4.d')),
+          wrong('Vor einem Vorrangschiff', V('4.a'), V('4.d')),
+        ]),
+        frage('1.1-w5', 'Du ruderst. Wer muss deinem Ruderboot ausweichen?', [
+          wrong('Ein Berufsfischer mit Fischereizeichen', V('4.c'), V('4.e')),
+          right('Ein Motorboot', V('4.e')),
+          right('Ein Segelschiff, das unter Motor fährt', V('4.e'), SEGELSCHIFF),
+        ]),
+        frage('1.1-w6', 'Du ruderst und näherst dich einem Segelschiff. Es fährt unter Segeln, der Motor ist aus. Was tust du?', [
+          wrong('Ich halte Kurs, Ruderboote haben Vortritt', V('4.e'), V('4.e2')),
+          wrong('Ich halte Kurs, falls ich von Steuerbord komme', V('5.a'), V('4.e2')),
+          right('Ich weiche dem Segelschiff aus', V('4.e2')),
+        ], { scene: still(rowVsSail, 'Ein Ruderboot und ein Segelschiff kommen sich nahe.') }),
+        frage('1.1-w7', 'Ein Drachensegelbrett und ein Motorboot kommen sich nahe. Was gilt?', [
+          wrong('Das Motorboot weicht aus, wie bei einem Segelschiff', V('4.d'), V('4.f')),
+          right('Das Drachensegelbrett weicht aus', V('4.f')),
+          wrong('Es zählt, von welcher Seite der Wind kommt', V('7.a'), V('4.f')),
+        ]),
+        frage('1.1-w8', 'Ausserhalb des Bodensees: Dein Motorboot kreuzt den Weg eines Schleppverbands. Was gilt?', [
+          right('Der Verband zählt als Vorrangschiff', V('4.g')),
+          wrong('Ein Güterschiff hätte Vortritt vor dem Verband', V('4.b'), V('4.g')),
+          right('Mein Motorboot weicht dem Verband aus', V('4.g')),
+        ], { scene: still(motorVsSchlepp, 'Ein Motorboot und ein Schleppverband, deren Kurse sich kreuzen.') }),
+        frage('1.1-w9', 'Wann zählt ein Segelschiff beim Ausweichen als Schiff mit Maschinenantrieb?', [
+          wrong('Wenn ein Motor eingebaut, aber ausgeschaltet ist', V('4.d'), SEGELSCHIFF),
+          right('Wenn es mit gesetzten Segeln unter Motor fährt', SEGELSCHIFF),
+          right('Wenn es ohne gesetzte Segel unter Motor fährt', SEGELSCHIFF),
         ]),
       ],
     },
@@ -298,26 +346,53 @@ export const fahrregeln: Chapter = {
         step('1.2-s4', 'Noch vor der Rangfolge steht ein Schiff der Überwachungsbehörden mit blauem Blinklicht oder seinen besonderen Schallzeichen: Jedes Schiff weicht ihm aus, wenn nötig langsamer oder bis zum Stillstand.', [V('3.a'), V('4.scope')], blueLight),
       ],
       questions: [
-        frage('1.2-q1', 'Was ist ein Vorrangschiff?', [
-          wrong('Ein Schiff, das gewerbsmässig Güter befördert', V('4.b'), VORRANGSCHIFF),
-          right('Ein Kursschiff oder ein Fahrgastschiff mit behördlichem Vorrang', VORRANGSCHIFF),
-          wrong('Jedes Segelschiff, das unter Segeln fährt', V('4.d'), VORRANGSCHIFF),
+        frage('1.2-q1', 'Welche dieser Schiffe sind Vorrangschiffe?', [
+          wrong('Ein Güterschiff mit voller Ladung', V('4.b'), VORRANGSCHIFF),
+          right('Ein Kursschiff', VORRANGSCHIFF),
+          right('Ein Fahrgastschiff mit behördlichem Vorrang', VORRANGSCHIFF),
         ], { examRow: WORDS_ROW }),
-        frage('1.2-q2', 'Ein Kursschiff kommt auf dein Segelschiff zu. Was tust du?', [
-          right('Ich mache die Wasserfläche in seiner Fahrtrichtung frei', V('4.a'), V('4.i')),
+        frage('1.2-q2', 'Ein Kursschiff kommt auf dein Segelschiff zu, du fährst unter Segeln. Was tust du?', [
+          right('Ich mache die Wasserfläche vor ihm frei', V('4.i')),
           wrong('Ich halte Kurs, Segelschiffe haben Vortritt', V('4.d'), V('4.a')),
-          wrong('Ich verlange mit zwei kurzen Tönen Platz', V('5.c'), V('4.a'), V('4.i')),
+          right('Ich weiche dem Kursschiff aus', V('4.a')),
         ], { scene: still(sailVsKursschiff, 'Ein Kursschiff fährt auf ein Segelschiff zu.') }),
-        frage('1.2-q3', 'Ein Kursschiff und ein anderes Vorrangschiff kreuzen sich. Wer hat Vortritt?', [
-          wrong('Das Schiff, das von Steuerbord kommt', V('5.a'), V('4.h')),
-          wrong('Das Schiff, das überholt wird', V('6.a'), V('4.h')),
-          right('Das Kursschiff', V('4.h')),
+        frage('1.2-q3', 'Ein Kursschiff und ein anderes Vorrangschiff kreuzen sich. Was gilt?', [
+          right('Das Kursschiff hat Vortritt', V('4.h')),
+          wrong('Es zählt, wer das andere an Steuerbord hat', V('5.a'), V('4.h')),
+          wrong('Das grössere Schiff hat Vortritt', V('4.b'), V('4.h')),
         ]),
-        frage('1.2-q4', 'Ein Schiff mit blauem Blinklicht kreuzt den Weg eines Kursschiffs. Wer weicht aus?', [
-          wrong('Das Schiff mit dem blauen Blinklicht', V('4.a'), V('3.a')),
-          right('Das Kursschiff', V('3.a')),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('3.a')),
+        frage('1.2-q4', 'Ein Schiff der Überwachungsbehörden zeigt blaues Blinklicht und kreuzt den Weg eines Kursschiffs. Was gilt?', [
+          right('Das Kursschiff weicht aus', V('3.a')),
+          right('Das Kursschiff hält an, wenn es nötig ist', V('3.a')),
+          wrong('Das Blinklicht zählt erst zusammen mit Schallzeichen', V('3.a'), V('3.a')),
         ]),
+      ],
+      reviewQuestions: [
+        frage('1.2-w1', 'Du segelst. Ein Schiff der Überwachungsbehörden gibt seine besonderen Schallzeichen. Was gilt?', [
+          wrong('Es zählt, von welcher Seite der Wind kommt', V('7.a'), V('3.a')),
+          right('Ich weiche ihm aus', V('3.a')),
+          right('Auch ein Vorrangschiff müsste ihm ausweichen', V('3.a')),
+        ]),
+        frage('1.2-w2', 'Welche dieser Schiffe müssen einem Vorrangschiff ausweichen?', [
+          right('Ein Güterschiff', V('4.a')),
+          wrong('Ein Behördenschiff mit blauem Blinklicht', V('4.a'), V('3.a')),
+          right('Ein Berufsfischer mit Fischereizeichen', V('4.a')),
+        ]),
+        frage('1.2-w3', 'Ein Vorrangschiff kommt näher, und dein Motorboot liegt genau in seiner Fahrtrichtung. Was tust du?', [
+          wrong('Ich warte, bis es mir ein Zeichen gibt', V('5.c'), V('4.i')),
+          wrong('Ich fahre in seiner Richtung vor ihm her', V('6.a'), V('4.i')),
+          right('Ich fahre aus seiner Fahrtrichtung weg', V('4.i')),
+        ]),
+        frage('1.2-w4', 'Ein Kursschiff trifft auf ein Fahrgastschiff, dem die Behörde den Vorrang gegeben hat. Was gilt?', [
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('4.h')),
+          right('Das Kursschiff hat Vortritt, auch von Backbord her', V('4.h')),
+          wrong('Vortritt hat, wer mehr Fahrgäste an Bord hat', VORRANGSCHIFF, V('4.h')),
+        ], { scene: still(kursVsVorrang, 'Ein Kursschiff und ein anderes Vorrangschiff, deren Kurse sich kreuzen.') }),
+        frage('1.2-w5', 'Ein Fahrgastschiff fährt ausserhalb des Kursverkehrs. Was macht es zum Vorrangschiff?', [
+          right('Der Entscheid der zuständigen Behörde', VORRANGSCHIFF),
+          wrong('Seine Grösse und sein Gewicht', V('4.b'), VORRANGSCHIFF),
+          wrong('Die Fahrgäste, die es an Bord hat', VORRANGSCHIFF, VORRANGSCHIFF),
+        ], { examRow: WORDS_ROW }),
       ],
     },
     {
@@ -329,25 +404,42 @@ export const fahrregeln: Chapter = {
         step('1.3-s3', 'In besonderen Lagen, vor allem beim Anlegen, darfst du verlangen, Steuerbord an Steuerbord zu passieren – aber nur, wenn das gefahrlos geht. Du gibst dazu «zwei kurze Töne». Das andere Boot antwortet gleich und lässt dir an seiner Steuerbordseite Platz.', [V('5.c')]),
       ],
       questions: [
-        frage('1.3-q1', 'Die Kurse zweier Motorboote kreuzen sich. Boot A hat Boot B an seiner Steuerbordseite. Wer weicht aus?', [
-          right('Boot A', V('5.a')),
-          wrong('Boot B, es hat A an Backbord', V('7.a'), V('5.a')),
+        frage('1.3-q1', 'Die Kurse der Motorboote A und B kreuzen sich, und ein Zusammenstoss droht. A hat B an seiner Steuerbordseite. Was gilt?', [
+          right('Boot A weicht aus', V('5.a')),
           wrong('Beide halten nach Steuerbord', V('5.b'), V('5.a')),
+          wrong('Es zählt, welches Boot schneller ist', V('6.a'), V('5.a')),
         ], { scene: still(crossing, 'Zwei Motorboote A und B, deren Kurse sich kreuzen. B ist rechts von A.') }),
-        frage('1.3-q2', 'Zwei Motorboote fahren genau aufeinander zu. Was tun beide?', [
-          wrong('Beide halten nach Backbord', V('5.c'), V('5.b')),
-          wrong('Das Boot mit Wind von Backbord weicht aus', V('7.a'), V('5.b')),
+        frage('1.3-q2', 'Zwei Motorboote fahren genau aufeinander zu, und ein Zusammenstoss droht. Was gilt?', [
+          wrong('Das langsamere Boot hält seinen Kurs', V('6.a'), V('5.b')),
           right('Beide halten nach Steuerbord', V('5.b')),
+          wrong('Sie passieren sich Steuerbord an Steuerbord', V('5.c'), V('5.b')),
         ]),
-        frage('1.3-q3', 'Du bist unsicher, ob ihr genau aufeinander zufahrt. Wovon gehst du aus?', [
-          wrong('Dass sich unsere Kurse nur kreuzen', V('5.a'), V('5.b')),
-          right('Dass wir aufeinander zufahren', V('5.b')),
-          wrong('Dass ich das andere Boot überhole', V('6.b'), V('5.b')),
+        frage('1.3-q3', 'Ein Zusammenstoss mit einem anderen Motorboot droht. Du bist unsicher, ob ihr genau aufeinander zufahrt. Was gilt für dein Motorboot?', [
+          wrong('Ich behandle die Lage als Kreuzen der Kurse', V('5.a'), V('5.b')),
+          right('Ich gehe von entgegengesetzten Kursen aus', V('5.b')),
+          right('Ich halte nach Steuerbord', V('5.b')),
         ]),
         frage('1.3-q4', 'Beim Anlegen möchtest du ein entgegenkommendes Motorboot Steuerbord an Steuerbord passieren. Was gilt?', [
-          right('Ich gebe zwei kurze Töne, das andere Boot antwortet gleich', V('5.c')),
-          wrong('Ich weiche ohne Zeichen nach Backbord aus', V('5.b'), V('5.c')),
-          wrong('Das geht nur, wenn ich das andere Boot überhole', V('6.a'), V('5.c')),
+          right('Ich darf das verlangen, wenn es gefahrlos geht', V('5.c')),
+          wrong('Ich verlange es mit einem langen Ton', V('5.c'), V('5.c')),
+          right('Das andere Boot antwortet mit demselben Zeichen', V('5.c')),
+        ]),
+      ],
+      reviewQuestions: [
+        frage('1.3-w1', 'Dein Motorboot kreuzt den Kurs eines anderen Motorboots, und ein Zusammenstoss droht. Wann weichst du aus?', [
+          wrong('Wenn das andere an meiner Backbordseite ist', V('7.a'), V('5.a')),
+          right('Wenn das andere an meiner Steuerbordseite ist', V('5.a')),
+          wrong('Wenn mein Boot schneller ist als das andere', V('6.a'), V('5.a')),
+        ]),
+        frage('1.3-w2', 'Dein Motorboot und ein anderes fahren fast genau aufeinander zu, und ein Zusammenstoss droht. Was gilt?', [
+          right('Ich halte nach Steuerbord', V('5.b')),
+          wrong('Das andere Boot hält seinen Kurs', V('5.a'), V('5.b')),
+          right('Das andere Boot soll an meiner Backbordseite vorbei', V('5.b')),
+        ]),
+        frage('1.3-w3', 'Ein entgegenkommendes Motorboot will anlegen und gibt deinem Motorboot zwei kurze Töne. Die Lage ist gefahrlos. Was tust du?', [
+          right('Ich antworte mit zwei kurzen Tönen', V('5.c')),
+          right('Ich lasse an meiner Steuerbordseite Platz', V('5.c')),
+          wrong('Ich halte wie sonst nach Steuerbord', V('5.b'), V('5.c')),
         ]),
       ],
     },
@@ -361,25 +453,42 @@ export const fahrregeln: Chapter = {
         step('1.4-s4', 'Wer überholt, bleibt der Überholende, auch wenn sich die Lage der beiden Boote später verändert. Er wird dadurch nicht zum kreuzenden Boot und muss weiter ausweichen.', [V('6.c')]),
       ],
       questions: [
-        frage('1.4-q1', 'Boot A nähert sich Boot B von hinten. Nachts würde A von B nur das Hecklicht sehen. Beide sind Motorboote. Wer weicht aus?', [
-          wrong('Boot B, weil es überholt wird', V('6.a'), V('6.a')),
-          right('Boot A', V('6.a'), V('6.b')),
-          wrong('Boot B, weil es A an Steuerbord hat', V('5.a'), V('6.a'), V('6.b')),
+        frage('1.4-q1', 'Motorboot A nähert sich Motorboot B von hinten. Nachts sähe A von B einzig das Hecklicht. Was gilt?', [
+          right('A ist das überholende Boot', V('6.b')),
+          wrong('Es gilt die Regel für kreuzende Kurse', V('5.a'), V('6.b')),
+          right('A weicht aus', V('6.a')),
         ], { scene: still(overtaking, 'Boot A kommt von hinten an Boot B heran.') }),
-        frage('1.4-q2', 'Ein Kursschiff überholt dein Motorboot. Wer weicht aus?', [
-          wrong('Das Kursschiff, weil es überholt', V('6.a'), V('4.a'), V('6.a')),
-          wrong('Keines, solange beide Abstand halten', V('8.d'), V('4.a')),
-          right('Mein Motorboot', V('4.a'), V('6.a')),
+        frage('1.4-q2', 'Ein Kursschiff überholt dein Motorboot. Was gilt?', [
+          wrong('Das Kursschiff weicht aus, weil es überholt', V('6.a'), V('4.a')),
+          right('Mein Motorboot weicht aus', V('4.a')),
+          right('Die Rangfolge geht hier der Überholregel vor', V('6.a')),
         ]),
-        frage('1.4-q3', 'Du überholst ein Motorboot. Später sieht es so aus, als würden sich eure Kurse kreuzen. Was gilt?', [
-          wrong('Jetzt gilt die Regel für kreuzende Kurse', V('5.a'), V('6.c')),
-          right('Ich bleibe der Überholende und weiche weiter aus', V('6.c')),
-          wrong('Jetzt muss das andere Boot ausweichen', V('6.a'), V('6.c')),
+        frage('1.4-q3', 'Du überholst mit deinem Motorboot ein anderes. Später sieht es so aus, als würden sich eure Kurse kreuzen. Was gilt?', [
+          right('Ich gelte weiterhin als Überholender', V('6.c')),
+          right('Ich weiche weiterhin aus', V('6.c')),
+          wrong('Das andere Boot weicht aus, wenn es mich an Steuerbord hat', V('5.a'), V('6.c')),
         ]),
-        frage('1.4-q4', 'Wann überholst du ein anderes Boot?', [
-          right('Wenn ich nachts von ihm nur das Hecklicht sehen würde', V('6.b')),
-          wrong('Wenn ich schneller fahre als das andere Boot', V('6.a'), V('6.b')),
-          wrong('Wenn das andere Boot an meiner Steuerbordseite ist', V('5.a'), V('6.b')),
+        frage('1.4-q4', 'Woran erkennst du, dass du ein anderes Boot überholst?', [
+          wrong('Ich bin schneller und komme von der Seite', V('6.a'), V('6.b')),
+          wrong('Nachts sähe ich auch eines seiner Seitenlichter', V('5.a'), V('6.b')),
+          right('Nachts sähe ich von ihm einzig das Hecklicht', V('6.b')),
+        ]),
+      ],
+      reviewQuestions: [
+        frage('1.4-w1', 'Ein anderes Motorboot überholt dein Motorboot. Was gilt?', [
+          wrong('Es zählt, auf welcher Seite es überholt', V('5.a'), V('6.a')),
+          wrong('Wir halten beide nach Steuerbord', V('5.b'), V('6.a')),
+          right('Das andere Boot weicht mir aus', V('6.a')),
+        ]),
+        frage('1.4-w2', 'Dein Motorboot kommt einem anderen schräg von hinten nahe. Du bist unsicher, ob das schon Überholen ist. Was gilt?', [
+          right('Ich gehe davon aus, dass ich überhole', V('6.b')),
+          wrong('Ich behandle es als Kreuzen der Kurse', V('5.a'), V('6.b')),
+          right('Ich weiche dem anderen Boot aus', V('6.a'), V('6.b')),
+        ]),
+        frage('1.4-w3', 'Motorboot A überholt Motorboot B und liegt jetzt an dessen Steuerbordseite. Die Kurse laufen wieder zusammen. Was gilt?', [
+          wrong('B weicht aus, weil es A an Steuerbord hat', V('5.a'), V('6.c')),
+          right('A muss weiterhin ausweichen', V('6.c')),
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('6.c')),
         ]),
       ],
     },
@@ -392,26 +501,48 @@ export const fahrregeln: Chapter = {
         step('1.5-s3', 'Haben beide den Wind von derselben Seite, weicht das Schiff aus, das weiter in Luv ist.', [V('7.b')], sameSide),
       ],
       questions: [
-        frage('1.5-q1', 'Zwei Segelschiffe nähern sich. A hat den Wind von Backbord, B von Steuerbord. Wer weicht aus?', [
-          wrong('B, weil es weiter in Luv ist', V('7.b'), V('7.a')),
-          right('A', V('7.a')),
-          wrong('Wer das andere an Steuerbord hat', V('5.a'), V('7.a')),
+        frage('1.5-q1', 'Zwischen zwei Segelschiffen unter Segeln droht ein Zusammenstoss. A hat den Wind von Backbord, B von Steuerbord. Was gilt?', [
+          wrong('Es zählt, wer weiter in Luv ist', V('7.b'), V('7.a')),
+          wrong('Es zählt, wer das andere an Steuerbord hat', V('5.a'), V('7.a')),
+          right('Schiff A weicht aus', V('7.a')),
         ], { scene: still(differentSides, 'Zwei Segelschiffe A und B nähern sich, mit dem Wind von verschiedenen Seiten.') }),
-        frage('1.5-q2', 'Zwei Segelschiffe haben den Wind von derselben Seite. Wer weicht aus?', [
-          right('Das Schiff, das weiter in Luv ist', V('7.b')),
-          wrong('Das Schiff, das weiter in Lee ist', V('7.c'), V('7.b')),
-          wrong('Das Schiff mit Wind von Backbord', V('7.a'), V('7.b')),
-        ], { scene: still(sameSide, 'Zwei Segelschiffe mit dem Wind von derselben Seite, eines weiter in Luv.') }),
-        frage('1.5-q3', 'Wo liegt bei einem Segelschiff die Luvseite?', [
-          wrong('Auf der Seite, auf der das Grosssegel steht', V('7.c'), V('7.c')),
-          wrong('Immer auf der Steuerbordseite', V('7.a'), V('7.c')),
-          right('Gegenüber dem gesetzten Grosssegel', V('7.c')),
+        frage('1.5-q2', 'Zwischen zwei Segelschiffen unter Segeln droht ein Zusammenstoss. Beide haben den Wind von derselben Seite. Was gilt?', [
+          right('Das Schiff weiter in Luv weicht aus', V('7.b')),
+          wrong('Das Schiff weiter in Lee weicht aus', V('7.b'), V('7.b')),
+          wrong('Beide halten nach Steuerbord', V('5.b'), V('7.b')),
+        ], { scene: still(sameSide, 'Zwei Segelschiffe mit dem Wind von derselben Seite.') }),
+        frage('1.5-q3', 'Woran erkennst du bei einem Segelschiff die Luvseite?', [
+          right('Sie ist dem Wind zugewandt', LUV),
+          wrong('Sie liegt in Fahrtrichtung rechts', V('7.a'), LUV),
+          right('Sie liegt dem gesetzten Grosssegel gegenüber', V('7.c')),
         ]),
-        frage('1.5-q4', 'Ein Segelschiff hat sein Grosssegel auf der Steuerbordseite. Von wo kommt der Wind?', [
-          wrong('Von Steuerbord', V('7.c'), V('7.c'), LUV),
-          right('Von Backbord', V('7.c'), LUV),
-          wrong('Von hinten, wie beim Überholen', V('6.b'), V('7.c'), LUV),
+        frage('1.5-q4', 'Ein Segelschiff trägt sein Grosssegel auf der Steuerbordseite. Was stimmt?', [
+          wrong('Der Wind kommt von Steuerbord', V('7.c'), V('7.c'), LUV),
+          right('Seine Luvseite ist die Backbordseite', V('7.c')),
+          wrong('Es hat Vortritt vor einem Segelschiff mit Wind von Steuerbord', V('7.a'), V('7.a')),
         ], { scene: still(luvSide, 'Ein Segelschiff mit dem Grosssegel auf der Steuerbordseite.') }),
+      ],
+      reviewQuestions: [
+        frage('1.5-w1', 'Zwischen deinem und einem anderen Segelschiff, beide unter Segeln, droht ein Zusammenstoss. Du hast den Wind von Steuerbord, das andere von Backbord. Was gilt?', [
+          right('Das andere Schiff weicht aus', V('7.a')),
+          wrong('Ich weiche aus, falls ich weiter in Luv bin', V('7.b'), V('7.a')),
+          wrong('Wir halten beide nach Steuerbord', V('5.b'), V('7.a')),
+        ]),
+        frage('1.5-w2', 'Zwischen zwei Segelschiffen unter Segeln droht ein Zusammenstoss. Beide haben den Wind von Steuerbord, deines ist weiter in Lee. Was gilt?', [
+          wrong('Mein Schiff weicht aus', V('7.b'), V('7.b')),
+          wrong('Es zählt, wer das andere an Steuerbord hat', V('5.a'), V('7.b')),
+          right('Das andere Schiff weicht aus', V('7.b')),
+        ]),
+        frage('1.5-w3', 'Bei einem Segelschiff kommt der Wind von Steuerbord. Was stimmt?', [
+          right('Sein Grosssegel steht auf der Backbordseite', V('7.c')),
+          right('Seine Luvseite ist die Steuerbordseite', LUV),
+          wrong('Sein Grosssegel steht auf der Luvseite', V('7.c'), V('7.c')),
+        ]),
+        frage('1.5-w4', 'Was ist mit Luv gemeint?', [
+          wrong('Die Seite, zu der der Wind wegweht', LUV, LUV),
+          right('Die Seite, von der der Wind kommt', LUV),
+          wrong('Die Seite, auf der das Grosssegel steht', V('7.c'), V('7.c')),
+        ], { examRow: WORDS_ROW }),
       ],
     },
     {
@@ -425,40 +556,77 @@ export const fahrregeln: Chapter = {
         step('1.6-s5', 'Wichtig: Droht ein Zusammenstoss, gelten die Ausweichregeln der Ziff. 419.4 bis 419.6 trotzdem ganz – egal, was die Abstandsregeln sagen.', [V('8.g')]),
       ],
       questions: [
-        frage('1.6-q1', 'Du musst einem Schleppverband ausweichen. Welchen Abstand hältst du mindestens?', [
-          wrong('200 m', V('8.c'), V('8.b')),
-          wrong('Es gibt keine feste Zahl', V('8.d'), V('8.b')),
-          right('50 m', V('8.b')),
+        frage('1.6-q1', 'Ausserhalb des Bodensees: Wem gegenüber musst du beim Ausweichen mindestens 50 m Abstand halten?', [
+          right('Einem Schleppverband', V('8.b')),
+          wrong('Einem Kursschiff', V('8.b'), V('8.d')),
+          right('Einem Berufsfischer mit Fischereizeichen', V('8.b')),
         ]),
-        frage('1.6-q2', 'Du fährst hinter einem Berufsfischer mit Fischereizeichen durch. Welcher Abstand gilt mindestens?', [
-          right('200 m', V('8.c')),
+        frage('1.6-q2', 'Ausserhalb des Bodensees: Du fährst mit dem Motorboot hinter einem Berufsfischer mit Fischereizeichen durch. Welcher Mindestabstand gilt?', [
           wrong('50 m', V('8.b'), V('8.c')),
-          wrong('Es gibt keine feste Zahl', V('8.d'), V('8.c')),
+          wrong('100 m', V('8.b'), V('8.c')),
+          right('200 m', V('8.c')),
         ], { scene: still(asternOfFischer, 'Ein Motorboot fährt hinter einem Berufsfischer mit Fischereizeichen durch.') }),
-        frage('1.6-q3', 'Welchen Abstand hältst du zu einem Vorrangschiff?', [
-          wrong('Mindestens 50 m', V('8.b'), V('8.d')),
-          right('So viel, dass es weder behindert noch gefährdet wird', V('8.d')),
-          wrong('Mindestens 200 m', V('8.c'), V('8.d')),
+        frage('1.6-q3', 'Ausserhalb des Bodensees: Du weichst einem Kursschiff aus. Was gilt für den Abstand?', [
+          right('Ich wähle ihn passend zur Lage', V('8.d')),
+          right('Das Kursschiff muss ungehindert weiterfahren können', V('8.d')),
+          wrong('Es sind mindestens 50 m vorgeschrieben', V('8.b'), V('8.d')),
         ]),
-        frage('1.6-q4', 'Wer hält die Abstände, soweit es geht, auch zu Schleppangelfischern mit Zeichen ein?', [
-          wrong('Güterschiffe und Schubverbände', V('8.f'), V('8.e')),
-          right('Vergnügungsschiffe und Sportboote', V('8.e')),
-          wrong('Nur Vorrangschiffe', V('8.d'), V('8.e')),
+        frage('1.6-q4', 'Ausserhalb von Bodensee und Genfersee: Ein Boot fischt mit der Schleppangel und zeigt das passende Zeichen. Welche Abstände hält dein Sportboot, soweit es geht?', [
+          wrong('Mindestens 100 m nach jeder Seite', V('8.c'), V('8.e'), V('8.b')),
+          right('Mindestens 50 m beim Ausweichen', V('8.e'), V('8.b')),
+          right('Mindestens 200 m beim Durchfahren hinter ihm', V('8.e'), V('8.c')),
         ]),
         frage('1.6-q5', 'Ein Güterschiff fährt hinter einem Berufsfischer durch. Welcher Abstand gilt, soweit es geht?', [
-          right('Mindestens 200 m', V('8.f')),
-          wrong('Mindestens 50 m', V('8.b'), V('8.f')),
-          wrong('Keiner, Güterschiffe haben Vorrang', V('4.b'), V('8.f')),
+          wrong('50 m genügen ihm', V('8.b'), V('8.f')),
+          right('Es sind mindestens 200 m', V('8.f')),
+          wrong('Sein Vortritt hebt den Abstand auf', V('4.b'), V('8.f')),
         ]),
-        frage('1.6-q6', 'Es droht ein Zusammenstoss, der Mindestabstand ist aber noch eingehalten. Was gilt?', [
-          wrong('Zuerst gelten die Abstandsregeln', V('8.b'), V('8.g')),
-          wrong('Wer den Abstand hält, muss nicht ausweichen', V('8.a'), V('8.g')),
-          right('Die Ausweichregeln gelten trotzdem ganz', V('8.g')),
+        frage('1.6-q6', 'Ein Zusammenstoss droht, der Mindestabstand ist aber noch eingehalten. Was gilt?', [
+          wrong('Der eingehaltene Abstand befreit vom Ausweichen', V('8.a'), V('8.g')),
+          wrong('Die Abstandsregeln gehen den Ausweichregeln vor', V('8.b'), V('8.g')),
+          right('Die Ausweichregeln gelten vollständig', V('8.g')),
         ]),
-        frage('1.6-q7', 'Was lässt ein Boot, das ausweichen muss, dem anderen?', [
-          right('Genug Raum für Kurs und Manöver', V('8.a')),
-          wrong('Immer genau 50 m Abstand', V('8.b'), V('8.a')),
-          wrong('Seine Steuerbordseite frei', V('5.c'), V('8.a')),
+        frage('1.6-q7', 'Ausserhalb des Bodensees: Du musst einem anderen Motorboot ausweichen. Was lässt du ihm?', [
+          right('Den Raum, den es für seinen Kurs braucht', V('8.a')),
+          wrong('Einen Streifen von genau 50 m', V('8.b'), V('8.a')),
+          right('Den Raum, den es für Manöver braucht', V('8.a')),
+        ]),
+      ],
+      reviewQuestions: [
+        frage('1.6-w1', 'Ausserhalb des Bodensees: Ein Segelschiff hat Vortritt vor deinem Motorboot. Wie viel Raum lässt du ihm?', [
+          wrong('Genau 50 m, wie bei einem Schleppverband', V('8.b'), V('8.a')),
+          right('Genug, damit es Kurs halten und manövrieren kann', V('8.a')),
+          wrong('Genau 200 m, wenn ich hinter ihm durchfahre', V('8.c'), V('8.a')),
+        ]),
+        frage('1.6-w2', 'Ausserhalb des Bodensees: Du weichst einem Berufsfischer mit Fischereizeichen aus und fährst vor ihm durch. Welcher Mindestabstand gilt?', [
+          right('50 m', V('8.b')),
+          wrong('200 m', V('8.c'), V('8.b')),
+          wrong('Eine feste Zahl fehlt in diesem Fall', V('8.d'), V('8.b')),
+        ]),
+        frage('1.6-w3', 'Ausserhalb des Bodensees: Bei welchem Manöver muss dein Motorboot mindestens 200 m Abstand halten?', [
+          wrong('Vor einem Berufsfischer mit Zeichen durchfahren', V('8.b'), V('8.b')),
+          wrong('Hinter einem Schleppverband durchfahren', V('8.b'), V('8.b')),
+          right('Hinter einem Berufsfischer mit Zeichen durchfahren', V('8.c')),
+        ]),
+        frage('1.6-w4', 'Ausserhalb des Bodensees: Reichen 60 m Abstand, wenn du einem Kursschiff ausweichst?', [
+          wrong('Ja, weil mindestens 50 m vorgeschrieben sind', V('8.b'), V('8.d')),
+          right('Ja, falls es ungehindert und sicher weiterfährt', V('8.d')),
+          wrong('Nein, vorgeschrieben sind mindestens 200 m', V('8.c'), V('8.d')),
+        ]),
+        frage('1.6-w5', 'Ausserhalb von Bodensee und Genfersee: Wie gelten die Abstände zu einem Schleppangelboot mit Zeichen für dein Sportboot?', [
+          right('Ich halte sie ein, soweit es möglich ist', V('8.e')),
+          wrong('Sie sind ohne Ausnahme Pflicht', V('8.b'), V('8.e')),
+          wrong('Sie betreffen einzig Güterschiffe', V('8.f'), V('8.e')),
+        ]),
+        frage('1.6-w6', 'Ein Schubverband will hinter einem Berufsfischer durchfahren. Was gilt?', [
+          right('Er hält mindestens 200 m ein, soweit es geht', V('8.f')),
+          right('Für ein Güterschiff wäre es derselbe Abstand', V('8.f')),
+          wrong('Sein Vortritt befreit ihn vom Abstand', V('4.b'), V('8.f')),
+        ]),
+        frage('1.6-w7', 'Zwei Motorboote mit kreuzenden Kursen sind noch 100 m auseinander, doch ein Zusammenstoss droht. A hat B an Steuerbord. Was gilt?', [
+          wrong('A darf warten, bis es weniger als 50 m sind', V('8.b'), V('8.g')),
+          right('A weicht aus', V('5.a'), V('8.g')),
+          right('Der Abstand ändert nichts an den Ausweichregeln', V('8.g')),
         ]),
       ],
     },

@@ -9,6 +9,9 @@ export interface ContentCheck {
   gaps: string[]
 }
 
+/** Lakes with their own rules: a Fakt names them at the start of an `except` entry. */
+const LAKES = ['Bodensee', 'Genfersee']
+
 /** Fragen a row needs: at least 3, or 3 times its expected exam questions. */
 export const minQuestions = (row: WeightedExamRow) => Math.max(3, Math.ceil(3 * row.expectedQuestions - 1e-9))
 
@@ -32,6 +35,20 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
 
   for (const lesson of lessons) for (const step of lesson.steps ?? []) cite(`Schritt ${step.id} (Lektion ${lesson.id})`, step.factIds)
 
+  const taught = new Set<string>()
+  for (const lesson of lessons) {
+    for (const step of lesson.steps ?? []) for (const id of step.factIds) taught.add(id)
+    for (const q of allQuestions(lesson)) {
+      for (const id of questionFactIds(q)) {
+        if (byId.has(id) && !taught.has(id)) problems.push(`Frage ${q.id} needs Fakt ${id}, which Lektion ${lesson.id} or an earlier one does not teach`)
+        for (const lake of LAKES) {
+          const excepted = byId.get(id)?.except?.some((e) => e.startsWith(lake))
+          if (excepted && !q.text.includes(lake)) problems.push(`Frage ${q.id} relies on Fakt ${id} but does not name the exception for the ${lake}`)
+        }
+      }
+    }
+  }
+
   for (const q of questions) {
     const right = q.answers.filter((a) => a.right).length
     if (q.answers.length !== 3) problems.push(`Frage ${q.id} has ${q.answers.length} answers, needs 3`)
@@ -50,12 +67,18 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
     if (!f.source.bsv.art) problems.push(`Fakt ${f.id} has no BSV article`)
   }
 
-  const tested = new Set(questions.flatMap(questionFactIds))
-  for (const f of facts) if (f.status === 'verified' && !tested.has(f.id)) problems.push(`Fakt ${f.id} is not tested by any Frage`)
+  const inLesson = new Set(lessons.flatMap((l) => l.questions).flatMap(questionFactIds))
+  const inReview = new Set(lessons.flatMap((l) => l.reviewQuestions ?? []).flatMap(questionFactIds))
+  for (const f of facts) {
+    if (f.status !== 'verified') continue
+    if (!inLesson.has(f.id)) problems.push(`Fakt ${f.id} is not tested by any Frage of a Lektion`)
+    if (!inReview.has(f.id)) problems.push(`Fakt ${f.id} has no Frage for Wiederholungen`)
+  }
 
   const gaps: string[] = []
   for (const row of rows) {
-    const inRow = questions.filter((q) => q.examRow === row.id)
+    // Reworded Fragen test the same Fakten again, so they do not add to the coverage.
+    const inRow = lessons.flatMap((l) => l.questions).filter((q) => q.examRow === row.id)
     const need = minQuestions(row)
     if (row.status === 'open') {
       if (inRow.length < need) gaps.push(`Row ${row.id} is open: ${inRow.length} Fragen of at least ${need}`)
