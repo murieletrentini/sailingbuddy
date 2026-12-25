@@ -29,6 +29,26 @@ The VKS links the [asa demo](https://cut-demo.ch/) as its Schiff exam demo (10 q
 
 This fits **one point per option judged correctly, and no points for a blank question**. Which answers were right in the demo was our own reading, as it shows no solutions. The demo lets you tick all three options, shows the options in a changing order, and gives no feedback until the end.
 
+## Our answer screen compared with the demo
+
+Demo opened again on 2026-12-25 (Kat. Schiff, German, 10 questions, one run). It is the closest official description we found of the answer screen; the real exam may differ.
+
+| | Demo | Sailingbuddy | |
+|---|---|---|---|
+| Options per question | 3 on all 10 | 3 | Same |
+| Ticking | Tap an option to tick or untick; several at once | The same | Same |
+| Hint that several can be right | On the start screen, not at the question | At every Frage | Different on purpose: a Lektion has no start screen |
+| How many are right | Not said | Not said | Same |
+| Leaving a question blank | Possible, 0 points | Possible, 0 points | Same |
+| Points per question | 3 for a fully right one | 3 | Same |
+| Confirming an answer | No button; the tick counts | «Antwort prüfen» | Different on purpose: it triggers the feedback |
+| Changing an answer | Until the end of the exam, by going back | Until «Antwort prüfen» | Different on purpose: the solution is shown right after |
+| Feedback | None; at the end only the points, the error points and passed or not | Per option, with the source in the book | Different on purpose: learning, not testing |
+| Wrong answers | Not repeated | Come back until fully right; only the first attempt counts for the points | Different on purpose |
+| Order of the options | Changes from run to run (seen on 2026-12-24) | Fixed per Frage | **Open difference:** a learner could remember the place instead of the answer |
+| Picture | Left of the options, can be enlarged | Above the Frage, cannot be enlarged | Different: phone first |
+| Time limit, overview, marking a question | Yes | No | Left out: belongs to a mock exam |
+
 ## Not found anywhere
 
 - Whether a question can have no right answer, or all three right.
