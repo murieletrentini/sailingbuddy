@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { course } from '../src/content/course.data.ts'
-import { findLesson, type Question } from '../src/content/course.ts'
+import { allQuestions, findLesson, routeLessons, type Question } from '../src/content/course.ts'
 
 const first = findLesson(course, '1.1')!
 const second = findLesson(course, '1.2')!
@@ -18,7 +18,7 @@ async function tickAndCheck(page: Page, question: Question, right: boolean) {
 async function answerQuestion(page: Page, right: boolean) {
   await expect(page.getByText(/· Frage \d+ von/)).toBeVisible()
   const text = await page.getByRole('heading', { level: 1 }).innerText()
-  const question = first.questions.find((q) => q.text === text)!
+  const question = routeLessons(course).flatMap(allQuestions).find((q) => q.text === text)!
   await tickAndCheck(page, question, right)
   await expect(page.getByRole('status')).toHaveText(right ? 'Richtig' : /Nochmals versuchen/)
   await page.getByRole('button', { name: 'Weiter' }).click()
@@ -109,27 +109,45 @@ test('a lesson counts as finished even if the app is closed on its end screen', 
   await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
 })
 
-test('the time jump brings the review, and a wrong answer shows its Schritt and sends it back to round 1', async ({ page }) => {
+/** Answers the rest of a Wiederholung right; returns how many Fragen that took. */
+async function finishReview(page: Page) {
+  const end = page.getByRole('heading', { name: 'Wiederholung geschafft' })
+  let answered = 0
+  for (; !(await end.isVisible()); answered++) await answerQuestion(page, true)
+  return answered
+}
+
+const banner = (page: Page) => page.getByRole('button', { name: /\d+ Fragen? zum Wiederholen$/ })
+
+test('the time jump brings the review, and a mistake shows its Schritt and brings only its Fakt back the next day', async ({ page }) => {
   await page.goto('./')
   await finishLesson(page)
-  await expect(page.getByRole('button', { name: /zum Wiederholen$/ })).toHaveCount(0)
+  await expect(banner(page)).toHaveCount(0)
 
   await jumpDays(page, 1)
   await expect(page.getByRole('button', buoy(first.title, 'zum Wiederholen'))).toBeVisible()
-  await page.getByRole('button', { name: '1 Lektion zum Wiederholen' }).click()
-  await expect(page.getByText(/· Frage 1 von/)).toBeVisible()
+  await banner(page).click()
+  await expect(page.getByText(/^Wiederholung · Frage 1 von/)).toBeVisible()
   await answerQuestion(page, false)
   await expect(page.getByText('Nochmals nachlesen')).toBeVisible()
   // Frage 1.1-q1 tests the Güterschiff Fakt, taught in the second Schritt
   await expect(page.getByText(first.steps![1].text)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
-  for (let i = 0; i < questions; i++) await answerQuestion(page, true)
-  await expect(page.getByRole('heading', { name: 'Lektion 1.1 wiederholt' })).toBeVisible()
-  await page.getByRole('button', { name: 'Weiter' }).click()
-  await expect(page.getByRole('button', { name: /zum Wiederholen$/ })).toHaveCount(0)
 
+  // Closing the app in between keeps the place, and the missed Frage still returns
+  await answerQuestion(page, true)
+  await page.goto('./#/')
+  await page.reload()
+  await banner(page).click()
+  await expect(page.getByText(/· Frage 3 von/)).toBeVisible()
+  await finishReview(page)
+  await expect(page.getByText('Für heute ist nichts mehr zu wiederholen.')).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(banner(page)).toHaveCount(0)
+
+  // Only the misjudged Fakt is back in Runde 1; the others wait three days
   await jumpDays(page, 1)
-  await expect(page.getByRole('button', { name: '1 Lektion zum Wiederholen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '1 Frage zum Wiederholen' })).toBeVisible()
 })
 
 test('three passed rounds make a lesson sicher', async ({ page }) => {
@@ -137,11 +155,35 @@ test('three passed rounds make a lesson sicher', async ({ page }) => {
   await finishLesson(page)
   for (const days of [1, 3, 7] as const) {
     await jumpDays(page, days)
-    await page.getByRole('button', { name: '1 Lektion zum Wiederholen' }).click()
-    for (let i = 0; i < questions; i++) await answerQuestion(page, true)
+    await banner(page).click()
+    await finishReview(page)
     await page.getByRole('button', { name: 'Weiter' }).click()
   }
   await expect(page.getByRole('button', buoy(first.title, 'sicher'))).toBeVisible()
+})
+
+test('progress saved per Lektion by the older version is taken over', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => {
+    localStorage.clear()
+    const due = { round: 2, due: '2026-01-01' }
+    const later = { round: 1, due: '2999-01-01' }
+    localStorage.setItem('sailingbuddy.progress', JSON.stringify({ '1.1': due, '1.2': due, '1.3': due, '1.4': due, '1.5': { sicher: true }, '1.6': later, '2.1': due }))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Vorheriges Kapitel' }).click()
+  const states = ['zum Wiederholen', 'zum Wiederholen', 'zum Wiederholen', 'zum Wiederholen', 'sicher', 'abgeschlossen']
+  for (const [i, state] of states.entries()) {
+    await expect(page.getByRole('button', buoy(findLesson(course, `1.${i + 1}`)!.title, state))).toBeVisible()
+  }
+
+  // A long absence comes in portions of 10
+  await page.getByRole('button', { name: '10 Fragen zum Wiederholen' }).click()
+  expect(await finishReview(page)).toBe(10)
+  await expect(page.getByText(/^Heute sind noch \d+ Fragen fällig\.$/)).toBeVisible()
+  await page.getByRole('button', { name: 'Weitere Fragen' }).click()
+  await finishReview(page)
+  await expect(page.getByText('Für heute ist nichts mehr zu wiederholen.')).toBeVisible()
 })
 
 test('progress can be reset on the developer page', async ({ page }) => {

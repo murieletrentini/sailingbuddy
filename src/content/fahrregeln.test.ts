@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkContent } from '../../scripts/pipeline/checks.ts'
 import { kindLabel, LARGE, type Point, type Scene, type SceneBoat } from '../scene/scene.ts'
-import { questionFactIds } from './course.ts'
+import { allQuestions, questionFactIds } from './course.ts'
 import { course } from './course.data.ts'
 import { examPlan } from './examPlan.ts'
 import { fahrregeln } from './fahrregeln.ts'
@@ -34,7 +34,7 @@ const windVector = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -M
 
 const scenes: { owner: string; scene: Scene; factIds: string[] }[] = fahrregeln.lessons.flatMap((l) => [
   ...(l.steps ?? []).flatMap((s) => (s.scene ? [{ owner: s.id, scene: s.scene, factIds: s.factIds }] : [])),
-  ...l.questions.flatMap((q) => (q.scene ? [{ owner: q.id, scene: q.scene, factIds: questionFactIds(q) }] : [])),
+  ...allQuestions(l).flatMap((q) => (q.scene ? [{ owner: q.id, scene: q.scene, factIds: questionFactIds(q) }] : [])),
 ])
 
 describe('Szenen of the Kapitel Fahrregeln', () => {

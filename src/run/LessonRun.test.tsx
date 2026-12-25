@@ -36,12 +36,14 @@ const lesson: Lesson = {
 
 function start({ review = false, initial = startReview(lesson) as QuestionRun } = {}) {
   const onSave = vi.fn()
+  const onAnswered = vi.fn()
   const onDone = vi.fn()
   const onFinished = vi.fn()
-  render(<LessonRun lesson={lesson} heading="Testlektion" initial={initial} review={review} endTitle="Lektion geschafft" onSave={onSave} onFinished={onFinished} onDone={onDone} onClose={() => {}} />)
+  render(<LessonRun lesson={lesson} heading="Testlektion" initial={initial} review={review} endTitle="Lektion geschafft" onAnswered={onAnswered} onSave={onSave} onFinished={onFinished} onDone={onDone} onClose={() => {}} />)
   const user = userEvent.setup()
   return {
     onSave,
+    onAnswered,
     onDone,
     onFinished,
     tick: (name: string) => user.click(screen.getByRole('checkbox', { name })),
@@ -105,7 +107,7 @@ describe('answering a Frage', () => {
     await press('Antwort prüfen')
     expect(verdict('Erste')).toBe('Richtig – hast du übersehen')
     expect(verdict('Dritte')).toBe('Falsch')
-    expect(onSave.mock.lastCall![0]).toMatchObject({ points: { two: 0 }, hadWrong: true })
+    expect(onSave.mock.lastCall![0]).toMatchObject({ points: { two: 0 } })
   })
 
   it('brings a partly right Frage back with empty ticks until it is fully right', async () => {
@@ -125,6 +127,25 @@ describe('answering a Frage', () => {
       await press('Weiter')
     }
     expect(heading()).toBe('Lektion geschafft')
+  })
+
+  it('reports every attempt, and which one was the first', async () => {
+    const { tick, press, onAnswered } = start()
+    const attempts = () => onAnswered.mock.calls.map(([question, judgement, first]) => [question.id, judgement.misjudged, first])
+    await tick('Erste')
+    await press('Antwort prüfen')
+    expect(attempts()).toEqual([['two', ['f.2'], true]])
+    await press('Weiter')
+    await tick('Blau')
+    await press('Antwort prüfen')
+    await press('Weiter')
+    await tick('Zweite')
+    await press('Antwort prüfen')
+    expect(attempts()).toEqual([
+      ['two', ['f.2'], true],
+      ['one', [], true],
+      ['two', ['f.1'], false],
+    ])
   })
 
   it('shows the Schritt of the misjudged Fakt first in a Wiederholung', async () => {
@@ -154,7 +175,7 @@ describe('the end of a run', () => {
     expect(screen.getByText('5 von 6 Punkten beim ersten Versuch')).toBeVisible()
     // Recorded already, so closing the app on this screen loses nothing
     expect(onFinished).toHaveBeenCalledOnce()
-    expect(onFinished.mock.lastCall![0]).toMatchObject({ queue: [], hadWrong: true })
+    expect(onFinished.mock.lastCall![0]).toMatchObject({ queue: [] })
     expect(onDone).not.toHaveBeenCalled()
     await press('Weiter')
     expect(onDone).toHaveBeenCalledOnce()
@@ -170,7 +191,7 @@ describe('the end of a run', () => {
   })
 
   it('leaves out the points of a run finished before they were counted', () => {
-    start({ initial: { lessonId: '9.1', queue: [], answered: 2, hadWrong: false } })
+    start({ initial: { lessonId: '9.1', queue: [], answered: 2 } })
     expect(heading()).toBe('Lektion geschafft')
     expect(screen.queryByText(/Punkten/)).toBeNull()
   })

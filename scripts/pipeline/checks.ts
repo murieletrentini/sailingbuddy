@@ -1,4 +1,4 @@
-import { questionFactIds, type Course, type Question } from '../../src/content/course.ts'
+import { allQuestions, questionFactIds, type Course, type Question } from '../../src/content/course.ts'
 import type { WeightedExamRow } from '../../src/content/examPlan.ts'
 import type { Fact } from '../../src/content/facts/fact.ts'
 
@@ -28,7 +28,7 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
   }
 
   const lessons = course.chapters.filter((c) => !c.placeholder).flatMap((c) => c.lessons)
-  const questions: Question[] = lessons.flatMap((l) => l.questions)
+  const questions: Question[] = lessons.flatMap(allQuestions)
 
   for (const lesson of lessons) for (const step of lesson.steps ?? []) cite(`Schritt ${step.id} (Lektion ${lesson.id})`, step.factIds)
 

@@ -101,6 +101,11 @@ describe('content checks', () => {
     expect(result.problems).toEqual(['Frage q4 has 2 answers, needs 3', 'Frage q5 has 0 right answers, needs 1 or 2', 'Frage q6 has 3 right answers, needs 1 or 2'])
   })
 
+  it('checks Fragen for Wiederholungen too', () => {
+    const result = checkContent({ course: course(lesson(goodQuestions, { reviewQuestions: [question('w1', { answers: [right('f.x'), wrong('f.b', 'f.a'), wrong('f.b', 'f.a')] })] })), facts, rows: fullRow })
+    expect(result.problems).toEqual(['Frage w1 answer 1 cites unknown Fakt f.x'])
+  })
+
   it('reports a Fakt without book page or BSV article', () => {
     const result = checkContent({
       course: course(lesson(goodQuestions)),
