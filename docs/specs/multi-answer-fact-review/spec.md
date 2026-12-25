@@ -71,6 +71,7 @@ Following from these, to confirm when skimming:
 - States: Runde 1, 2 or 3 with a due day, or sicher. Gaps 1, 3 and 7 calendar days as today.
 - Finishing a Lektion puts each Fakt its Fragen test into Runde 1, due tomorrow, unless the Fakt already has a state.
 - Results are recorded after each answered Frage, so closing the app loses nothing.
+- A mistake on a Fakt that no finished Lektion tests yet is not recorded: its schedule has not started.
 - If a finished Lektion later tests a Fakt without a state (new content), that Fakt enters Runde 1.
 
 ### 6. Building a Wiederholung
@@ -78,6 +79,8 @@ Following from these, to confirm when skimming:
 - The Fragen then run in Route order.
 - A Frage below 3 of 3 returns at the end. First the Schritt that teaches the misjudged Fakt is shown.
 - At the end, if Fakten are still fällig: «Weitere Fragen» or back to the Seekarte.
+- A portion closed halfway goes on where it stopped on the same day. On a later day a new one is put together, because other Fakten may be fällig by then; the answers given are already recorded.
+- The Seekarte shows how many Fragen the next (or half-finished) portion holds, not how many Lektionen are fällig.
 
 ### 7. Seekarte
 - A Lektion is fällig while one of its Fakten is, sicher when all are, otherwise finished. Its Fakten are those its Lektion Fragen test.
