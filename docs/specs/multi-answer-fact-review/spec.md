@@ -103,10 +103,11 @@ Automated, written first:
 - **Screens:** ticking, checking, feedback per option, return of a Frage, Schritt first, points, another portion. One end-to-end walk through a Lektion and a Wiederholung.
 
 Checked outside our own judgement:
-- **Blind key check** by a separate agent that gets the questions, options, page images and BSV articles, but neither key nor Fakten. Every disagreement goes to the user; none is settled silently.
-- **Comparison with the official demo**, difference by difference. Known: the demo shuffles the options and gives no feedback until the end.
-- **Handover, open until a real person has done them:** a sheet for a sailing instructor to answer the Fragen cold, and a test where a learner new to the Fragen answers a reworded one a few days later.
+- **Blind key check** by a separate agent that gets the questions, options, page images and BSV articles, but neither key nor Fakten. Every disagreement goes to the user; none is settled silently. **Done on 2026-12-25:** no disagreement, but conditions the Fragen leave out ([blind-check](blind-check.md)).
+- **Comparison with the official demo**, difference by difference. **Done on 2026-12-25** ([table](exam-format-sources.md#our-answer-screen-compared-with-the-demo)).
+- **Handover, open until a real person has done them:** a [sheet for a sailing instructor](instructor-sheet.md) to answer the Fragen cold, and a [test](learner-test.md) where a learner new to the Fragen answers reworded ones a few days later.
 
 ## Open questions
 
-None.
+- **Rivers and canals:** most of these rules do not apply there (Ziff. 421). Say it once in the Lektionen, or in every Frage it affects?
+- **Order of the options:** keep it fixed, or shuffle it like the demo?
