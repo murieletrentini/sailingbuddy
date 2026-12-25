@@ -222,6 +222,8 @@ export const fahrregelnFacts: Fact[] = [
   {
     id: 'vortritt.419-8.e',
     claim: "As far as possible, pleasure craft and Sportboote also keep the distances above from boats trolling (Schleppangel) that show the matching signals.",
+    except: ["Bodensee: see Ziff. 902.5", "Genfersee: see Ziff. 901.7"],
+    note: "The distances are those of 419-8.a to 419-8.d, which the book excepts for the Bodensee. On the Genfersee 200 m astern and 50 m to each side are mandatory for every vessel (Ziff. 901.7, RSG 77), not only as far as possible.",
     category: 'both',
     source: { book: { ziffer: '419.8', page: 62, scan: 'r-012', reading: "clear in rescan r-012" }, bsv: { art: '48', abs: 3, bst: 'a' } },
     check: { result: 'match' },

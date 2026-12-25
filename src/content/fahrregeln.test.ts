@@ -175,8 +175,53 @@ describe('the course data', () => {
       chapters: course.chapters.map((c) => c.id),
       lessons: lessons.map((l) => l.id),
       steps: lessons.flatMap((l) => (l.steps ?? []).map((s) => s.id)),
-      questions: lessons.flatMap((l) => l.questions.map((q) => q.id)),
+      questions: lessons.flatMap((l) => allQuestions(l).map((q) => q.id)),
     }
     for (const [name, ids] of Object.entries(groups)) expect(new Set(ids).size, name).toBe(ids.length)
+  })
+})
+
+/** Item-writing rules after Haladyna, Downing and Rodriguez, as far as a test can see them. */
+describe('the wording of the Fragen', () => {
+  const questions = fahrregeln.lessons.flatMap(allQuestions)
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-zäöü0-9 ]/g, '')
+
+  it('uses no words that give an answer away, and Swiss spelling', () => {
+    for (const q of questions) {
+      for (const text of [q.text, ...q.answers.map((a) => a.text)]) expect(text, q.id).not.toMatch(/ß/)
+      for (const a of q.answers) expect(a.text, q.id).not.toMatch(/\b(immer|nie|niemals|nur|bloss|alle|keine der|beides|sowohl)\b/i)
+    }
+  })
+
+  it('asks in positive wording', () => {
+    for (const q of questions) expect(q.text, q.id).not.toMatch(/\b(nicht|falsch)\b/i)
+  })
+
+  it('repeats no Frage and no answer within a Frage', () => {
+    expect(new Set(questions.map((q) => plain(q.text))).size).toBe(questions.length)
+    for (const q of questions) expect(new Set(q.answers.map((a) => plain(a.text))).size, q.id).toBe(3)
+  })
+
+  it('mixes one and two right answers', () => {
+    const two = questions.filter((q) => q.answers.filter((a) => a.right).length === 2).length
+    expect(two / questions.length).toBeGreaterThan(0.4)
+    expect(two / questions.length).toBeLessThan(0.6)
+  })
+
+  it('spreads the right answers evenly over the three places', () => {
+    const at = [0, 1, 2].map((i) => questions.filter((q) => q.answers[i].right).length)
+    expect(Math.max(...at) - Math.min(...at), at.join(' / ')).toBeLessThanOrEqual(5)
+  })
+
+  it('does not make the right answers recognisable by their length', () => {
+    const length = (right: boolean) => {
+      const texts = questions.flatMap((q) => q.answers.filter((a) => a.right === right).map((a) => a.text.length))
+      return texts.reduce((sum, n) => sum + n, 0) / texts.length
+    }
+    expect(Math.abs(length(true) - length(false))).toBeLessThan(5)
+    // With one right answer, it is the longest about one time in three
+    const single = questions.filter((q) => q.answers.filter((a) => a.right).length === 1)
+    const longest = single.filter((q) => q.answers.every((a) => a.right || a.text.length < q.answers.find((x) => x.right)!.text.length))
+    expect(longest.length / single.length).toBeLessThan(0.45)
   })
 })
