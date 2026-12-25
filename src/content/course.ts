@@ -2,21 +2,35 @@
 
 import type { Scene } from '../scene/scene.ts'
 
+/** Antwort: one option of a Frage, true or false on its own. */
+export interface Answer {
+  text: string
+  right: boolean
+  /** The Fakten that prove it true or false (ADR 0003, ADR 0004). */
+  factIds?: string[]
+  /** For a wrong answer: the Fakt it is confused with. */
+  confusedWith?: string
+}
+
 export interface Question {
   id: string
   text: string
-  answers: string[]
-  /** Index of the one right answer. */
-  correct: number
-  /** The Fakten this Frage tests (ADR 0003). */
-  factIds?: string[]
+  /** Three, with one or two right. */
+  answers: Answer[]
   /** The Prüfungsraster row it belongs to. */
   examRow?: string
-  /** Per answer: the Fakt a wrong answer is confused with; null for the right answer. */
-  confusedWith?: (string | null)[]
   /** A still Szene shown with the question. */
   scene?: Scene
 }
+
+/** The Fakten a Frage tests: those behind any of its answers. */
+export const questionFactIds = (question: Question): string[] => [...new Set(question.answers.flatMap((a) => a.factIds ?? []))]
+
+/** Every Frage of a Lektion, also those only for Wiederholungen. */
+export const allQuestions = (lesson: Lesson): Question[] => [...lesson.questions, ...(lesson.reviewQuestions ?? [])]
+
+/** The Fakten a Lektion tests in its own Fragen. */
+export const lessonFactIds = (lesson: Lesson): string[] => [...new Set(lesson.questions.flatMap(questionFactIds))]
 
 /** Schritt: one explanation step before a Lektion's Fragen. */
 export interface Step {
@@ -32,7 +46,10 @@ export interface Lesson {
   id: string
   title: string
   steps?: Step[]
+  /** The Fragen of the Lektion itself; their Fakten are the Lektion's Fakten. */
   questions: Question[]
+  /** Reworded Fragen that only appear in Wiederholungen. */
+  reviewQuestions?: Question[]
 }
 
 export interface Chapter {

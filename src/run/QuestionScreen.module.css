@@ -52,24 +52,72 @@
 }
 
 .answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
 }
 
 .answer {
-  font: inherit;
-  text-align: left;
-  padding: var(--space-m);
   border-radius: var(--radius-m);
   border: 2px solid var(--color-sea-soft);
   background: var(--color-surface);
   color: var(--color-ink);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+  padding: var(--space-m);
   cursor: pointer;
 }
 
-.answer:disabled {
+.choice:has(:disabled) {
   cursor: default;
+}
+
+.tick {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  /* Drawn here, not by the browser: its disabled ticks fade so much that the choice is hard to see. */
+  appearance: none;
+  border: 2px solid var(--color-sea);
+  border-radius: calc(var(--radius-s) / 2);
+  outline: none;
+  cursor: inherit;
+}
+
+.tick:checked {
+  background: var(--color-sea);
+}
+
+.tick:checked::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.8rem;
+  margin-top: -0.2rem;
+  border: solid var(--color-background);
+  border-width: 0 0.18rem 0.18rem 0;
+  transform: rotate(45deg);
+}
+
+.answer:has(:checked) {
+  border-color: var(--color-sea);
+}
+
+.verdict {
+  margin: 0;
+  /* Lines up with the answer text, right of the tick. */
+  padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) * 2 + 1.5rem);
+  font-size: var(--font-size-small);
+  font-weight: 700;
 }
 
 .answer[data-result='correct'] {
@@ -80,7 +128,7 @@
   border-color: var(--color-try-again);
 }
 
-.answer:focus-visible,
+.answer:has(:focus-visible),
 .close:focus-visible {
   outline: 3px solid var(--color-sea);
   outline-offset: 2px;

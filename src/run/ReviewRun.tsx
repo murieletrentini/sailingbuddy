@@ -1,68 +1,65 @@
 import { useState } from 'react'
-import { Button } from '../components/Button'
-import { findLesson, type Course } from '../content/course'
-import { startReview, type QuestionRun, type ReviewRun as ReviewRunState } from '../progress/run'
+import type { Day } from '../clock/appClock'
+import type { Course, Question } from '../content/course'
+import type { Judgement } from '../progress/judge'
+import type { Progress } from '../progress/progress'
+import { pickQuestions, reviewLesson, startPortion } from '../progress/review'
+import type { ReviewRun as Portion } from '../progress/run'
 import { LessonRun } from './LessonRun'
-import styles from './QuestionScreen.module.css'
 
 interface ReviewRunProps {
   course: Course
-  initial: ReviewRunState
-  onSave(run: ReviewRunState | null): void
-  /** One Lektion's Wiederholung is through; record its result. */
-  onLessonReviewed(lessonId: string, hadWrong: boolean): void
-  onFinished(): void
+  /** The Tagesportion to start with, fresh or resumed. */
+  initial: Portion
+  /** The progress as it is now, including the answers of this run. */
+  progress(): Progress
+  today(): Day
+  /** Called with every answer; only a first attempt may move Fakten up. */
+  onAnswered(question: Question, judgement: Judgement, mayMoveUp: boolean): void
+  /** Saves where the portion stands, or null once it is through. */
+  onSave(portion: Portion | null): void
   onClose(): void
 }
 
-/** Runs the Wiederholung of every fällige Lektion, one after another. */
-export function ReviewRun({ course, initial, onSave, onLessonReviewed, onFinished, onClose }: ReviewRunProps) {
-  const [state, setState] = useState(initial)
-  const [reviewed, setReviewed] = useState<string | null>(null)
+/** Runs one Tagesportion, then offers the next one while Fakten are still fällig. */
+export function ReviewRun({ course, initial, progress, today, onAnswered, onSave, onClose }: ReviewRunProps) {
+  const [portion, setPortion] = useState(initial)
+  const [portionNumber, setPortionNumber] = useState(1)
+  const [remaining, setRemaining] = useState(0)
 
-  if (reviewed) {
-    const more = state.lessons.length > 0
-    return (
-      <main className={styles.page}>
-        <div className={styles.interlude} role="status">
-          <h1 className={styles.question}>Lektion {reviewed} wiederholt</h1>
-          <p className={styles.meta}>{more ? `Noch ${state.lessons.length} zum Wiederholen.` : 'Alle Wiederholungen für heute geschafft.'}</p>
-          <Button
-            onClick={() => {
-              setReviewed(null)
-              if (!more) onFinished()
-            }}
-          >
-            Weiter
-          </Button>
-        </div>
-      </main>
-    )
-  }
-
-  const lesson = findLesson(course, state.current.lessonId)
-  if (!lesson) return null
-
-  function done(run: QuestionRun) {
-    onLessonReviewed(run.lessonId, run.hadWrong)
-    const rest = state.lessons.slice(1)
-    const nextLesson = rest.length > 0 ? findLesson(course, rest[0]) : undefined
-    const next = nextLesson ? { lessons: rest, current: startReview(nextLesson) } : null
+  function more() {
+    const next = startPortion(course, progress(), today())
+    if (!next) return onClose()
     onSave(next)
-    setState(next ?? { lessons: [], current: run })
-    setReviewed(run.lessonId)
+    setPortion(next)
+    setPortionNumber(portionNumber + 1)
   }
 
   return (
     <LessonRun
-      key={lesson.id}
-      lesson={lesson}
-      heading={`Wiederholung · ${lesson.title}`}
-      initial={state.current}
+      key={portionNumber}
+      lesson={reviewLesson(course, progress(), portion)}
+      heading="Wiederholung"
+      initial={portion.current}
       review
-      onSave={(current) => onSave({ ...state, current })}
-      onDone={done}
+      endTitle="Wiederholung geschafft"
+      endNote={
+        remaining === 0 ? 'Für heute ist nichts mehr zu wiederholen.' : remaining === 1 ? 'Heute ist noch 1 Frage fällig.' : `Heute sind noch ${remaining} Fragen fällig.`
+      }
+      onMore={remaining > 0 ? more : undefined}
+      onAnswered={onAnswered}
+      onSave={(current) => onSave({ ...portion, current })}
+      onFinished={() => {
+        onSave(null)
+        setRemaining(countRemaining(course, progress(), today()))
+      }}
+      onDone={onClose}
       onClose={onClose}
     />
   )
+}
+
+/** How many Fragen are still due after a portion, over all further portions. */
+function countRemaining(course: Course, progress: Progress, today: Day) {
+  return pickQuestions(course, progress, today, Infinity).length
 }
