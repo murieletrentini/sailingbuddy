@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { kindLabel, LARGE, type Point, type Scene, type SceneBoat } from './scene'
+import { Flag, Marks, Shore } from './SceneMarks'
 import styles from './SceneView.module.css'
 
 const DURATION = 4
@@ -62,6 +63,21 @@ function Glyph({ boat }: { boat: SceneBoat }) {
           <path className={styles.hull} d="M-14,-2 L-6,-2 L-6,2 L-14,2 Z" />
         </>
       )
+    case 'strandboot':
+      return (
+        <>
+          <rect className={styles.hull} x="-3" y="-2" width="6" height="4" rx="2" />
+          <rect className={styles.detail} x="-1.8" y="-0.9" width="3.6" height="1.8" rx="0.9" />
+        </>
+      )
+    case 'wasserski':
+      return (
+        <>
+          <path className={styles.hull} d="M-5,-2.2 L3,-2.2 L6,0 L3,2.2 L-5,2.2 Z" />
+          <path className={styles.detail} d="M-5,0 L-16,0 M-19,-0.9 L-15,-0.9 M-19,0.9 L-15,0.9" />
+          <circle className={styles.hull} cx="-16.5" cy="0" r="1.3" />
+        </>
+      )
     case 'fischer':
     case 'motor':
       return (
@@ -81,7 +97,7 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
   const end = points[points.length - 1]
   const start = points[0]
   // Above the boat, clear of a long hull pointing up; the Szene tests keep room for it.
-  const labelOffset = LARGE.has(boat.kind) ? -13 : -6
+  const labelOffset = (LARGE.has(boat.kind) ? -13 : -6) - (boat.flag ? 6 : 0)
 
   if (still) {
     // Reduced motion or a Frage: a faded boat where it came from, the track, and the boat where it is now.
@@ -98,6 +114,7 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
         <text className={styles.label} x={end.x} y={end.y + labelOffset}>
           {label}
         </text>
+        {boat.flag && <Flag flag={boat.flag} at={{ x: end.x + 2, y: end.y }} swung={false} />}
       </g>
     )
   }
@@ -113,6 +130,7 @@ function Boat({ boat, givesWay, still }: { boat: SceneBoat; givesWay: boolean; s
         <text className={styles.label} y={labelOffset}>
           {label}
         </text>
+        {boat.flag && <Flag flag={boat.flag} at={{ x: 2, y: 0 }} swung={boat.flag === 'rot'} />}
         <animateMotion dur={`${DURATION}s`} repeatCount="indefinite" path={d} />
       </g>
     </g>
@@ -147,6 +165,8 @@ export function SceneView({ scene, still = false }: SceneViewProps) {
   return (
     <figure style={{ margin: 0 }}>
       <svg className={styles.scene} viewBox="0 0 100 100" role="img" aria-label={scene.alt}>
+        <Shore scene={scene} />
+        <Marks marks={scene.marks ?? []} />
         {scene.windTowards !== undefined && <Wind towards={scene.windTowards} />}
         {scene.boats.map((b) => (
           <Boat key={b.id} boat={b} givesWay={!still && b.id === scene.givesWay} still={isStill} />
