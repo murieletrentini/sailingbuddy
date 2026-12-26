@@ -29,11 +29,6 @@ export function startRun(lesson: Lesson): QuestionRun {
   return { lessonId: lesson.id, queue: lesson.questions.map((q) => q.id), answered: 0, step: 0 }
 }
 
-/** A Wiederholung: the Fragen only. */
-export function startReview(lesson: Lesson): QuestionRun {
-  return { ...startRun(lesson), step: lesson.steps?.length ?? 0 }
-}
-
 /** The saved run if it belongs to this Lektion and all its Fragen still exist. */
 export function resumableRun(lesson: Lesson, saved: QuestionRun | null): QuestionRun | null {
   if (saved?.lessonId !== lesson.id) return null

@@ -15,7 +15,7 @@ Branch: `feat/multi-answer-fact-review`
    - Fakten that aren't due don't move up, and a blank answer never counts as knowing.
 6. **Within a run.** A Frage below 3 of 3 comes back until it is fully right. In a Wiederholung the matching Schritt is shown first. Getting it right later that day doesn't undo the reset.
 7. **Daily portion.** A Wiederholung has at most 10 Fragen plus the ones that come back, longest overdue first. After that, the learner can continue with another portion.
-8. **Saved progress.** Nothing is lost, and no Fakt is due later than its Lektion was. Bojen show the true state, so one may drop from sicher. A half-finished Wiederholung starts again. Placeholder Lektionen stay finished but no longer come back, as they have no Fakten.
+8. **Saved progress.** Nothing is lost, and no Fakt is due later than its Lektion was. Bojen show the true state, so one may drop from sicher. A half-finished Lektion or Wiederholung starts again. Placeholder Lektionen stay finished but no longer come back, as they have no Fakten.
 9. **Independent checks.** A separate agent that never sees the key re-derives true or false for every option from the page images and the BSV, and you get every disagreement. I compare the answer screen with the official demo. The instructor sheet and the reworded-Frage learner test stay open until real people have done them.
 10. **Nicht dabei:** new Kapitel, mock exam, statistics collection, Bodensee rules as their own content.
 
@@ -89,7 +89,7 @@ Following from these, to confirm when skimming:
 
 ### 8. Migration
 - On the first start, each finished Lektion hands its Runde and due day to its Fakten. A Fakt in several finished Lektionen takes the lowest Runde and the earliest day; sicher only if all of them were sicher.
-- All finished Lektionen stay finished. A saved half-finished Lektion restarts at its Fragen; a half-finished Wiederholung is dropped and rebuilt from the fällige Fakten.
+- All finished Lektionen stay finished. A saved half-finished Lektion starts again with its first Schritt, so no Frage comes before its rule was taught; a half-finished Wiederholung is dropped and rebuilt from the fällige Fakten.
 - The old record stays untouched on the device; «reset» clears both. Unreadable data counts as no progress, as today.
 
 ## Tests

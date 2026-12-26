@@ -83,12 +83,13 @@ describe('progress saved by the version per Lektion', () => {
     )
   })
 
-  it('restarts a half-finished Lektion at its Fragen and drops a half-finished Wiederholung', () => {
-    const run = { lessonId: '1.1', queue: ['q2'], answered: 1, step: 0 }
+  it('restarts a half-finished Lektion from its first Schritt and drops a half-finished Wiederholung', () => {
+    const run = { lessonId: '1.1', queue: ['q2'], answered: 1, step: 5 }
     localStorage.setItem('sailingbuddy.lessonRun', JSON.stringify(run))
     localStorage.setItem('sailingbuddy.reviewRun', JSON.stringify({ lessons: ['1.1'], current: run }))
     const store = open()
-    expect(store.lessonRun()).toMatchObject({ lessonId: '1.1', queue: ['q1', 'q2'], answered: 0 })
+    // No saved run: the Lektion opens from the start, so no Frage comes before its Schritte
+    expect(store.lessonRun()).toBeNull()
     expect(store.reviewRun()).toBeNull()
   })
 

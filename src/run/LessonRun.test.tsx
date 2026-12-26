@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Lesson } from '../content/course'
-import { startReview, startRun, type QuestionRun } from '../progress/run'
+import { startRun, type QuestionRun } from '../progress/run'
 import { LessonRun } from './LessonRun'
 
 const lesson: Lesson = {
@@ -34,7 +34,10 @@ const lesson: Lesson = {
   ],
 }
 
-function start({ review = false, initial = startReview(lesson) as QuestionRun } = {}) {
+/** Past the Schritte, so the run begins with its Fragen. */
+const atQuestions: QuestionRun = { ...startRun(lesson), step: lesson.steps?.length }
+
+function start({ review = false, initial = atQuestions } = {}) {
   const onSave = vi.fn()
   const onAnswered = vi.fn()
   const onDone = vi.fn()
