@@ -20,7 +20,7 @@ const course = appCourse
 export function App() {
   const clock = useMemo(() => createAppClock(deviceStorage), [])
   const store = useMemo(() => {
-    const opened = createProgressStore(deviceStorage, course)
+    const opened = createProgressStore(deviceStorage)
     opened.saveProgress(startNewFacts(course, opened.progress(), clock.today()))
     return opened
   }, [clock])
