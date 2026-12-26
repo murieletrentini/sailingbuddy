@@ -29,6 +29,8 @@ export interface Fact {
   }
   check: { result: CheckResult; note?: string }
   status: FactStatus
+  /** Why this Fakt is recorded but not taught; no Schritt or Frage may cite it. */
+  notTaught?: string
   /** Open points for the user. */
   questions?: string[]
 }

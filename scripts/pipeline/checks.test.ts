@@ -105,6 +105,17 @@ describe('content checks', () => {
     expect(result.problems).toEqual(['Frage q4 has 2 answers, needs 3', 'Frage q5 has 0 right answers, needs 1 or 2', 'Frage q6 has 3 right answers, needs 1 or 2'])
   })
 
+  it('asks for no Frage about a Fakt that is recorded but not taught, and lets nothing cite it', () => {
+    const recorded = [...facts, fact('f.c', { notTaught: 'Concerns professionals only.' })]
+    expect(checkContent({ course: course(lesson(goodQuestions)), facts: recorded, rows: fullRow }).problems).toEqual([])
+    const citing = question('q4', { answers: [right('f.a'), wrong('f.c', 'f.a'), wrong('f.b', 'f.c')] })
+    expect(checkContent({ course: course(lesson([...goodQuestions, citing], { steps: [{ id: 's1', text: 'Erklärung', factIds: ['f.a', 'f.b', 'f.c'] }] })), facts: recorded, rows: fullRow }).problems).toEqual([
+      'Schritt s1 (Lektion 1.1) cites Fakt f.c, which is not taught',
+      'Frage q4: wrong answer 2 is confused with Fakt f.c, which is not taught',
+      'Frage q4 answer 3 cites Fakt f.c, which is not taught',
+    ])
+  })
+
   it('checks Fragen for Wiederholungen too', () => {
     const result = checkContent({ course: course(lesson(goodQuestions, { reviewQuestions: [...goodReviewQuestions, question('w3', { answers: [right('f.x'), wrong('f.b', 'f.a'), wrong('f.b', 'f.a')] })] })), facts, rows: fullRow })
     expect(result.problems).toEqual(['Frage w3 answer 1 cites unknown Fakt f.x'])
