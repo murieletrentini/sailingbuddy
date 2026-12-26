@@ -253,18 +253,18 @@ export const afterVortritt: Lesson[] = [
     id: '1.8',
     title: 'Taucher, Wellen und Pannen',
     steps: [
-      step('1.8-s1', 'Eine blau-weisse Flagge zeigt: Hier wird getaucht. Sie steht am Ufer, wenn vom Land aus getaucht wird, sonst auf dem Boot. Zu beiden hältst du mindestens 50 m Abstand.', [E('9.a'), TAUCHERFLAGGE], taucher),
+      step('1.8-s1', 'Eine blau-weisse Flagge zeigt: Hier wird getaucht. Sie steht am Ufer, wenn vom Land aus getaucht wird, sonst auf dem Boot. Zu beiden hältst du mindestens 50 m Abstand. Der Genfersee hat dafür eine eigene Regel.', [E('9.a'), TAUCHERFLAGGE], taucher),
       step('1.8-s2', 'Eine Flagge, oben rot und unten weiss, zeigt am Tag: Dieses Schiff braucht für seinen Einsatz ruhiges Wasser. Du wirst deutlich langsamer und bleibst so weit weg, wie es geht.', [E('10.a'), WELLENFLAGGE], wellenschlag),
       step('1.8-s3', 'Manche Schiffe sind manövrierunfähig: Sie können nicht mehr ausweichen. Nähert sich ein anderes Schiff, schwenken sie ein Licht oder eine rote Flagge. Alle anderen weichen ihnen aus, egal wer sonst Vortritt hätte.', [E('11.a'), E('11.c')], manoevrierunfaehig),
       step('1.8-s4', 'Zusätzlich darf ein manövrierunfähiges Schiff «vier kurze Töne» geben. Verlangt ist das nicht.', [E('11.b')], undefined, { sound: VIER_KURZE_TOENE }),
     ],
     questions: [
-      frage('1.8-q1', 'Ein Boot zeigt die Taucherflagge. Welcher Abstand ist vorgeschrieben?', [
+      frage('1.8-q1', 'Ausserhalb des Genfersees: Ein Boot zeigt die Taucherflagge. Welcher Abstand ist vorgeschrieben?', [
         wrong('Mindestens 25 m', E('13.h'), E('9.a')),
         right('Mindestens 50 m', E('9.a')),
         wrong('Mindestens 200 m', V('8.c'), E('9.a')),
       ]),
-      frage('1.8-q2', 'Am Ufer steht eine Taucherflagge, auf dem Wasser ist kein Boot zu sehen. Was gilt?', [
+      frage('1.8-q2', 'Ausserhalb des Genfersees: Am Ufer steht eine Taucherflagge, auf dem Wasser ist kein Boot zu sehen. Was gilt?', [
         right('Hier wird vom Land aus getaucht', TAUCHERFLAGGE),
         wrong('Die Flagge zählt erst auf einem Boot', E('9.a'), E('9.a')),
         right('Ich halte mindestens 50 m Abstand zu dieser Stelle', E('9.a')),
@@ -291,7 +291,7 @@ export const afterVortritt: Lesson[] = [
       ], { sound: VIER_KURZE_TOENE }),
     ],
     reviewQuestions: [
-      frage('1.8-w1', 'Du segelst und kommst einem Boot mit blau-weisser Flagge näher. Was tust du?', [
+      frage('1.8-w1', 'Ausserhalb des Genfersees: Du segelst und kommst einem Boot mit blau-weisser Flagge näher. Was tust du?', [
         right('Ich bleibe mindestens 50 m weg', E('9.a')),
         wrong('Ich halte Kurs, Segelschiffe haben Vortritt', V('4.d'), E('9.a')),
         right('Ich rechne mit Tauchern im Wasser', TAUCHERFLAGGE),
@@ -332,7 +332,7 @@ export const afterVortritt: Lesson[] = [
       step('1.9-s3', 'Vorrangschiffe und Schiffe in Not melden ihre Einfahrt früh genug mit «drei langen Tönen» an. Auf dem Genfersee gilt ein anderes Zeichen.', [E('12.b')], undefined, { sound: DREI_LANGE_TOENE }),
       step('1.9-s4', 'Willst du gar nicht in den Hafen, hältst du die Einfahrt frei: Du fährst nicht durch den Bereich, den andere zum Ein- und Ausfahren brauchen, und wartest auch nicht dort.', [E('12.c')]),
       step('1.9-s5', 'Vorrangschiffe legen an Landestellen an und ab. Dabei darfst du sie nicht behindern. Steht dort diese Tafel mit dem Zusatz «Ausgenommen Kursschiffe», darfst du nicht festmachen.', [E('12.d'), E('12.e')], landestelle),
-      step('1.9-s6', 'Berufsfischer auf Fang dürfen dort trotzdem festmachen, wenn der Verkehr es zulässt und sie kein Vorrangschiff behindern. Auf dem Genfersee sind solche Landestellen anders beschildert.', [E('12.f')]),
+      step('1.9-s6', 'Berufsfischer auf Fang dürfen dort trotzdem festmachen, wenn der Verkehr es zulässt und sie kein Vorrangschiff behindern. Der Genfersee hat für solche Landestellen eine eigene Regel.', [E('12.f')]),
     ],
     questions: [
       frage('1.9-q1', 'Motorboot B will in den Hafen, Motorboot A fährt gerade heraus. Was gilt?', [
@@ -483,10 +483,10 @@ export const afterVortritt: Lesson[] = [
         right('Ich darf auf dem kürzesten Weg anlegen', E('13.c')),
         wrong('Ich darf dort auch zum Anlegen nicht hinein', E('13.b'), E('13.c')),
       ]),
-      frage('1.10-w7', 'Ausserhalb des Bodensees: Du willst in der inneren Uferzone mit der Schleppangel fischen und dabei dem Ufer entlangfahren. Was brauchst du?', [
+      frage('1.10-w7', 'Ausserhalb des Bodensees: Du willst mit deinem Benzinmotor in der inneren Uferzone mit der Schleppangel fischen und dabei dem Ufer entlangfahren. Was brauchst du?', [
         right('Die Zustimmung der zuständigen Behörde', E('13.g')),
         wrong('Eine Ausbildung als Berufsfischer', V('4.c'), E('13.g')),
-        wrong('Einen Elektromotor mit höchstens 2 kW', E('13.f'), E('13.g')),
+        wrong('Ein Tempo von höchstens 10 km/h', E('13.d'), E('13.g')),
       ]),
       frage('1.10-w8', 'Ausserhalb des Bodensees: Du möchtest Seerosen aus der Nähe anschauen. Was gilt?', [
         wrong('Mit höchstens 10 km/h darf ich hineinfahren', E('13.d'), E('13.h')),
@@ -516,10 +516,10 @@ export const afterVortritt: Lesson[] = [
         wrong('Überall, wenn das Boot höchstens 10 km/h fährt', E('13.d'), E('14.b')),
         right('Auf einer eigens dafür gekennzeichneten Fläche', E('14.b')),
       ]),
-      frage('1.11-q3', 'Ausserhalb des Bodensees: Woran erkennst du in der Uferzone eine Fläche für Wasserski?', [
-        right('An gelben, kugelförmigen Bojen', TAFEL_E5),
-        right('An einer blauen Tafel am Ufer', TAFEL_E5),
-        wrong('An einer blau-weissen Flagge am Ufer', TAUCHERFLAGGE, TAFEL_E5),
+      frage('1.11-q3', 'Ausserhalb des Bodensees: Womit ist in der Uferzone eine Fläche für Wasserski gekennzeichnet?', [
+        right('Mit gelben, kugelförmigen Bojen', TAFEL_E5),
+        right('Mit einer blauen Tafel am Ufer', TAFEL_E5),
+        wrong('Mit einer blau-weissen Flagge am Ufer', TAUCHERFLAGGE, TAFEL_E5),
       ]),
       frage('1.11-q4', 'Du steuerst das Boot und ziehst eine Wasserskifahrerin. Wer muss noch an Bord sein?', [
         wrong('Eine zweite Person mit Führerausweis', E('14.c'), E('14.c')),
@@ -599,9 +599,9 @@ export const afterVortritt: Lesson[] = [
     id: '1.12',
     title: 'Segelbretter und Tauchscooter',
     steps: [
-      step('1.12-s1', 'Auch mit Segelbrettern und Drachensegelbrettern bist du bei Tag und klarer Sicht unterwegs, und zwar zwischen 08.00 und 21.00 Uhr. Auf dem Bodensee gelten eigene Regeln.', [E('14.i')]),
-      step('1.12-s2', 'Für Drachensegelbretter kann die Behörde in den Uferzonen bestimmte Startgassen vorschreiben. Diese Tafel am Ufer kann sie anzeigen.', [E('14.j'), E('14.k')], tafelE5ter),
-      step('1.12-s3', 'Ein Tauchscooter zieht Taucher unter Wasser vorwärts, dafür ist er grundsätzlich da. In der Freizeit ist er nicht erlaubt: Benützen dürfen ihn Taucher von Behörden, Polizei, Armee und Rettungsdiensten sowie Taucher, die damit gewerblich arbeiten oder forschen.', [E('14.l'), E('14.m')]),
+      step('1.12-s1', 'Auch mit Segelbrettern und Drachensegelbrettern bist du bei Tag und klarer Sicht unterwegs, und zwar zwischen 08.00 und 21.00 Uhr.', [E('14.i')]),
+      step('1.12-s2', 'Für Drachensegelbretter kann die Behörde in den Uferzonen bestimmte Startgassen vorschreiben. Diese Tafel am Ufer kann sie anzeigen. Auf dem Bodensee sind Drachensegelbretter bloss in Uferbereichen erlaubt, die die Behörde bewilligt hat.', [E('14.j'), E('14.k')], tafelE5ter),
+      step('1.12-s3', 'Ein Tauchscooter zieht Taucher unter Wasser vorwärts, dafür ist er grundsätzlich da. In der Freizeit ist er nicht erlaubt: Benützen dürfen ihn Taucher von Behörden, Polizei, Armee und Rettungsdiensten sowie Taucher, die damit gewerblich arbeiten oder forschen. Bodensee und Genfersee haben eigene Regeln für motorisierte Wassergeräte.', [E('14.l'), E('14.m')]),
     ],
     questions: [
       frage('1.12-q1', 'Ausserhalb des Bodensees: Wann darfst du mit dem Segelbrett fahren?', [
@@ -619,7 +619,7 @@ export const afterVortritt: Lesson[] = [
         wrong('Ein Verbot für Drachensegelbretter', E('14.j'), E('14.k')),
         right('Eine Startgasse für Drachensegelbretter', E('14.k')),
       ], { scene: tafelE5ter }),
-      frage('1.12-q4', 'Was gilt für Tauchscooter?', [
+      frage('1.12-q4', 'Ausserhalb von Bodensee und Genfersee: Was gilt für Tauchscooter?', [
         right('Sie sind grundsätzlich für die Fahrt unter Wasser da', E('14.l')),
         wrong('Mit Tauchbrevet darf ich sie in der Freizeit benützen', E('14.m'), E('14.m')),
         right('Taucher der Polizei dürfen sie benützen', E('14.m')),
@@ -641,12 +641,12 @@ export const afterVortritt: Lesson[] = [
         wrong('Eine blaue mit Wasserskifahrer', TAFEL_E5, E('14.k')),
         wrong('Eine rot-weisse mit Querstrich', E('12.e'), E('14.k')),
       ]),
-      frage('1.12-w4', 'Wofür ist ein Tauchscooter grundsätzlich gedacht?', [
+      frage('1.12-w4', 'Ausserhalb von Bodensee und Genfersee: Wofür ist ein Tauchscooter grundsätzlich gedacht?', [
         wrong('Zum Ziehen von Wasserskifahrern', E('14.f'), E('14.l')),
         right('Zur Fortbewegung unter Wasser', E('14.l')),
         wrong('Zum Fahren an der Oberfläche', E('14.a'), E('14.l')),
       ]),
-      frage('1.12-w5', 'Wer darf einen Tauchscooter benützen?', [
+      frage('1.12-w5', 'Ausserhalb von Bodensee und Genfersee: Wer darf einen Tauchscooter benützen?', [
         right('Ein Taucher, der damit gewerblich arbeitet', E('14.m')),
         right('Eine Taucherin, die ihn für die Forschung einsetzt', E('14.m')),
         wrong('Ein Taucher in den Ferien', E('14.l'), E('14.m')),

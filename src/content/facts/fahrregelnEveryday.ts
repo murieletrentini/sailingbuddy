@@ -52,7 +52,10 @@ export const everydayFacts: Fact[] = [
   }),
 
   // Ziff. 419.9 to 419.11: divers, waves, vessels that cannot manoeuvre
-  fact('fahrregeln.419-9.a', Z9, { art: '49' }, 'Vessels keep at least 50 m from vessels and from places on land that show the Taucherflagge.'),
+  fact('fahrregeln.419-9.a', Z9, { art: '49' }, 'Vessels keep at least 50 m from vessels and from places on land that show the Taucherflagge.', {
+    except: ['Genfersee: at least 100 m (RSG Art. 78 para. 2)'],
+    note: 'The book does not mention the Genfersee distance: Ziff. 901.8 only lists where diving is banned. Found in the blind check of 2026-12-26, in the RSG of 1 June 2019. The Lektion says that the lake has its own rule, without the figure.',
+  }),
   fact('zeichen.519.a', ['519', 86, '85'], { art: '32' }, 'The Taucherflagge is blue and white. It stands on land when people dive from land, and on the vessel, visible from all sides, when they dive from the water.', {
     note: 'The BSV calls it a board showing letter A of the international flag code: white half at the pole, swallow-tailed blue half. Lighting it at night is left for Kap. 500.',
   }),
@@ -128,15 +131,21 @@ export const everydayFacts: Fact[] = [
 
   // Ziff. 419.14: Segelbretter, Drachensegelbretter, Tauchscooter
   fact('fahrregeln.419-14.i', Z14b, { art: '54', abs: 1 }, 'Segelbretter and Drachensegelbretter may be used only by day and in clear visibility, from 08.00 to 21.00 at the most.', {
-    except: ['Bodensee: own rules for these sports (Ziff. 902.5)'],
+    except: ['Bodensee: Drachensegelbretter only in approved shore areas (Ziff. 902.5)'],
   }),
   fact('fahrregeln.419-14.j', Z14b, { art: '54', abs: 2, bst: 'ter' }, 'The authority can limit Drachensegelbretter in the Uferzonen to approved and marked Startgassen.', { except: [BODENSEE] }),
   fact('fahrregeln.419-14.k', Z14b, { art: '37', abs: 6 }, 'Startgassen for Drachensegelbretter can be marked with sign E.5ter on the shore, which shows a kite and a rider.', {
     except: [BODENSEE],
     note: 'Look of sign E.5ter: Ziff. 530, p. 98.',
   }),
-  fact('fahrregeln.419-14.l', Z14b, { art: '54a', abs: 1 }, 'A Tauchscooter is in principle only for moving under water.'),
-  fact('fahrregeln.419-14.m', Z14b, { art: '54a', abs: 2 }, 'Only divers of an authority, the police, the army or a rescue service, divers who work with it commercially, and divers who use it for research may use a Tauchscooter.'),
+  fact('fahrregeln.419-14.l', Z14b, { art: '54a', abs: 1 }, 'A Tauchscooter is in principle only for moving under water.', {
+    except: ['Bodensee: bans Aqua-Scooter and the like (Ziff. 902.5)', 'Genfersee: bans Wasserscooter and the like (Ziff. 901.9)'],
+    note: 'Whether those bans cover Tauchscooter is not stated, so the Fragen exclude both lakes.',
+  }),
+  fact('fahrregeln.419-14.m', Z14b, { art: '54a', abs: 2 }, 'Only divers of an authority, the police, the army or a rescue service, divers who work with it commercially, and divers who use it for research may use a Tauchscooter.', {
+    except: ['Bodensee: bans Aqua-Scooter and the like (Ziff. 902.5)', 'Genfersee: bans Wasserscooter and the like (Ziff. 901.9)'],
+    note: 'Whether those bans cover Tauchscooter is not stated, so the Fragen exclude both lakes.',
+  }),
   fact('fahrregeln.419-14.n', Z14b, { art: '54a', abs: 1 }, 'A Tauchscooter may move at the surface only for rescue, or over short distances to get into or out of the water.', {
     notTaught: 'Detail for professional users; the Lektion teaches only the main points (user decision 2026-12-26).',
   }),
