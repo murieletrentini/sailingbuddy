@@ -183,6 +183,20 @@ test('starting again forgets the old place at once', async ({ page }) => {
   await expect(resumePopup(page)).toHaveCount(0)
 })
 
+test('a Lektion closed right after its last answer opens on its end screen without asking', async ({ page }) => {
+  await page.goto('./')
+  await firstBuoy(page).click()
+  await readSteps(page)
+  for (let i = 1; i < questions; i++) await answerQuestion(page, true)
+  await tickAndCheck(page, first.questions[questions - 1], true)
+  await toChart(page)
+  await firstBuoy(page).click()
+  await expect(page.getByRole('heading', { name: 'Lektion geschafft' })).toBeVisible()
+  await expect(resumePopup(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
+})
+
 test('a lesson counts as finished even if the app is closed on its end screen', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Weiter' }).click()
