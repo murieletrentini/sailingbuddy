@@ -158,7 +158,7 @@ function Mark({ mark }: { mark: SceneMark }) {
         <g>
           <path className={styles.distance} d={`M${from.x},${from.y} L${to.x},${to.y}`} />
           {[from, to].map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r="0.8" className={styles.signBlack} />
+            <circle key={i} cx={p.x} cy={p.y} r="0.8" className={styles.distanceEnd} />
           ))}
           <text className={styles.label} x={(from.x + to.x) / 2 + (from.x === to.x ? 5 : 0)} y={(from.y + to.y) / 2 - (from.x === to.x ? 0 : 2)}>
             {mark.metres} m
