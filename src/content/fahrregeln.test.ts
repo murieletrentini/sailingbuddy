@@ -153,9 +153,9 @@ describe('Szenen of the Kapitel Fahrregeln', () => {
   })
 
   it('show the boats of a Frage on their course before anyone gives way', () => {
-    const lesson = fahrregeln.lessons.find((l) => l.id === '1.5')!
-    const moving = lesson.steps!.find((s) => s.id === '1.5-s3')!.scene!.boats.find((b) => b.id === 'a')!
-    const picture = lesson.questions.find((q) => q.id === '1.5-q2')!.scene!.boats.find((b) => b.id === 'a')!
+    const lesson = fahrregeln.lessons.find((l) => l.id === '1.6')!
+    const moving = lesson.steps!.find((s) => s.id === '1.6-s3')!.scene!.boats.find((b) => b.id === 'a')!
+    const picture = lesson.questions.find((q) => q.id === '1.6-q2')!.scene!.boats.find((b) => b.id === 'a')!
     const h = heading(moving)
     const shown = heading(picture)
     expect(Math.atan2(shown.y, shown.x)).toBeCloseTo(Math.atan2(h.y, h.x))
