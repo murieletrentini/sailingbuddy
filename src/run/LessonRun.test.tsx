@@ -162,6 +162,18 @@ describe('answering a Frage', () => {
   })
 })
 
+describe('the Schritte', () => {
+  it('save the place each time one is passed', async () => {
+    const { press, onSave } = start({ initial: startRun(lesson) })
+    expect(onSave).not.toHaveBeenCalled()
+    await press('Weiter')
+    expect(onSave.mock.lastCall![0]).toMatchObject({ step: 1, queue: ['two', 'one'] })
+    await press('Weiter')
+    expect(onSave.mock.lastCall![0]).toMatchObject({ step: 2, queue: ['two', 'one'] })
+    expect(heading()).toBe('Zwei sind richtig?')
+  })
+})
+
 describe('the end of a run', () => {
   it('shows the points of the first attempts, then finishes', async () => {
     const { tick, press, onDone, onFinished } = start()

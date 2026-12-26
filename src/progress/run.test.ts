@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answer, currentQuestion, currentStep, isDone, nextStep, resumableRun, runPoints, startRun, stepFor } from './run'
+import { answer, currentQuestion, currentStep, isDone, isHalfFinished, nextStep, positionOf, resumableRun, runPoints, startRun, stepFor } from './run'
 
 const answers = (...factIds: string[]) => ['x', 'y', 'z'].map((text, i) => ({ text, right: i === 0, factIds }))
 /** What a Frage scored: 3 is fully right. */
@@ -82,6 +82,38 @@ describe('Lektion with Schritte', () => {
     expect(stepFor(withSteps, ['f.z'])).toBeUndefined()
     expect(stepFor(withSteps, [])).toBeUndefined()
     expect(stepFor(lesson, ['f.a'])).toBeUndefined()
+  })
+})
+
+describe('a half-finished run', () => {
+  const start = startRun(withSteps)
+  const atSecondStep = nextStep(start)
+  const atQuestions = nextStep(atSecondStep)
+
+  it('is one past its first Schritt with a Frage still to answer', () => {
+    expect(isHalfFinished(start)).toBe(false)
+    expect(isHalfFinished(atSecondStep)).toBe(true)
+    expect(isHalfFinished(atQuestions)).toBe(true)
+    expect(isHalfFinished(answer(atQuestions, wrong))).toBe(true)
+    expect(isHalfFinished([1, 2, 3].reduce((r) => answer(r, right), atQuestions))).toBe(false)
+  })
+
+  it('needs a checked Frage in a Lektion without Schritte', () => {
+    expect(isHalfFinished(startRun(lesson))).toBe(false)
+    expect(isHalfFinished(answer(startRun(lesson), wrong))).toBe(true)
+    expect(isHalfFinished(answer(startRun(lesson), right))).toBe(true)
+  })
+
+  it('includes a run saved before Schritte existed', () => {
+    expect(isHalfFinished({ lessonId: '1.1', queue: ['b', 'c'], answered: 1 })).toBe(true)
+  })
+
+  it('names the Schritt or Frage where it stopped', () => {
+    expect(positionOf(atSecondStep, withSteps)).toBe('Schritt 2 von 2')
+    expect(positionOf(atQuestions, withSteps)).toBe('Frage 1 von 3')
+    expect(positionOf(answer(atQuestions, wrong), withSteps)).toBe('Frage 2 von 3')
+    // Only the missed first Frage is left: the number is the one it has in the Lektion
+    expect(positionOf([wrong, right, right].reduce(answer, atQuestions), withSteps)).toBe('Frage 1 von 3')
   })
 })
 

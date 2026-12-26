@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Lesson, Question, Step } from '../content/course'
 import { judge, type Judgement } from '../progress/judge'
-import { answer, currentQuestion, currentStep, isDone, isFirstAttempt, nextStep, runPoints, stepFor, type QuestionRun } from '../progress/run'
+import { answer, currentQuestion, currentStep, isDone, isFirstAttempt, nextStep, positionOf, runPoints, stepFor, type QuestionRun } from '../progress/run'
 import { EndScreen } from './EndScreen'
 import { QuestionScreen } from './QuestionScreen'
 import { StepScreen } from './StepScreen'
@@ -17,7 +17,7 @@ interface LessonRunProps {
   onMore?(): void
   /** Called with every answer, before onSave. */
   onAnswered(question: Question, judgement: Judgement, firstAttempt: boolean): void
-  /** Called after every answer, with the updated run. */
+  /** Called after every Schritt and every answer, with the updated run. */
   onSave(run: QuestionRun): void
   /** The title of the end screen, and a line below the Punkte. */
   endTitle: string
@@ -76,14 +76,17 @@ export function LessonRun({ lesson, heading, initial, review = false, endTitle, 
 
   const step = checked ? undefined : currentStep(run, lesson)
   if (step) {
-    const steps = lesson.steps ?? []
     return (
       <StepScreen
         key={step.id}
         heading={heading}
         step={step}
-        position={`Schritt ${steps.indexOf(step) + 1} von ${steps.length}`}
-        onContinue={() => setRun(nextStep(run))}
+        position={positionOf(run, lesson)}
+        onContinue={() => {
+          const next = nextStep(run)
+          setRun(next)
+          onSave(next)
+        }}
         onClose={onClose}
       />
     )
