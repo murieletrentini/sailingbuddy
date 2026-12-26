@@ -65,3 +65,98 @@
   margin: 0;
   font-size: var(--font-size-small);
 }
+
+.land {
+  fill: var(--color-sail-soft);
+  stroke: var(--color-ink);
+  stroke-width: 0.5;
+}
+
+.innerZone {
+  fill: var(--color-sea);
+  opacity: 0.22;
+}
+
+.outerZone {
+  fill: var(--color-sea);
+  opacity: 0.1;
+}
+
+.zoneLine {
+  stroke: var(--color-sea);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 1.5;
+}
+
+.zoneLabel {
+  font-size: 3.6px;
+  fill: var(--color-ink);
+  font-family: var(--font-family);
+}
+
+.plants {
+  stroke: var(--color-correct);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.distance {
+  stroke: var(--color-ink);
+  stroke-width: 0.5;
+  fill: none;
+}
+
+.pole {
+  stroke: var(--color-ink);
+  stroke-width: 0.5;
+}
+
+/* Signals keep their real colours in light and dark mode. */
+.signalRed,
+.signalBlue,
+.signalWhite,
+.signalYellow {
+  stroke: #14212e;
+  stroke-width: 0.3;
+}
+
+.signalRed {
+  fill: #c8102e;
+}
+
+.signalBlue {
+  fill: #0a57b5;
+}
+
+.signalWhite {
+  fill: #ffffff;
+}
+
+.signalYellow {
+  fill: #f5d000;
+}
+
+.signBar {
+  stroke: #c8102e;
+  stroke-width: 1;
+}
+
+.signBlack {
+  fill: #14212e;
+}
+
+.signWhiteLine {
+  stroke: #ffffff;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.plateText {
+  font-size: 2.4px;
+  font-weight: 700;
+  fill: #14212e;
+  text-anchor: middle;
+  font-family: var(--font-family);
+}

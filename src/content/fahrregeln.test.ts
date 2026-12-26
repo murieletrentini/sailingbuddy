@@ -9,8 +9,8 @@ import { factRegister } from './facts/register.ts'
 
 const V = (key: string) => `vortritt.419-${key}`
 
-/** Give-way order of Ziff. 419.4 (Fakten 419-4.a to 419-4.g), highest first. Same rank: not decided by kind. */
-const rank: Record<SceneBoat['kind'], number> = {
+/** Give-way order of Ziff. 419.4 (Fakten 419-4.a to 419-4.g), highest first. Same rank or none: not decided by kind. */
+const rank: Partial<Record<SceneBoat['kind'], number>> = {
   kursschiff: 0,
   schleppverband: 0,
   gueterschiff: 1,
@@ -71,8 +71,9 @@ describe('Szenen of the Kapitel Fahrregeln', () => {
     for (const { owner, scene } of scenes) {
       if (!scene.givesWay || scene.boats.length !== 2 || scene.factId === V('3.a')) continue
       const [a, b] = scene.boats
-      if (rank[a.kind] === rank[b.kind]) continue
-      const lower = rank[a.kind] > rank[b.kind] ? a : b
+      const [rankA, rankB] = [rank[a.kind], rank[b.kind]]
+      if (rankA === undefined || rankB === undefined || rankA === rankB) continue
+      const lower = rankA > rankB ? a : b
       expect(scene.givesWay, owner).toBe(lower.id)
     }
   })

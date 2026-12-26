@@ -220,9 +220,11 @@ const asternOfFischer: Scene = {
 }
 
 /** A still picture for a Frage: each boat a little way along its first course, before anyone gives way, no highlight. */
-const still = (scene: Scene, alt: string): Scene => ({
+export const still = (scene: Scene, alt: string): Scene => ({
+  ...scene,
   alt,
-  windTowards: scene.windTowards,
+  givesWay: undefined,
+  factId: undefined,
   boats: scene.boats.map(({ via, ...b }) => {
     const aim = via ?? b.to
     const share = (0.3 * Math.hypot(b.to.x - b.from.x, b.to.y - b.from.y)) / Math.hypot(aim.x - b.from.x, aim.y - b.from.y)
