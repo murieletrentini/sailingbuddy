@@ -79,7 +79,7 @@ const kursschiffFaehrtEin: Scene = {
   marks: [{ kind: 'harbour', at: { x: 50, y: 66 } }],
   boats: [
     { id: 'k', kind: 'kursschiff', from: { x: 50, y: 20 }, to: { x: 50, y: 60 } },
-    { id: 'a', kind: 'motor', label: 'A', from: { x: 60, y: 76 }, to: { x: 64, y: 76 } },
+    { id: 'a', kind: 'motor', label: 'A', from: { x: 60, y: 79 }, to: { x: 64, y: 79 } },
   ],
   givesWay: 'a',
   factId: E('12.a'),
@@ -113,7 +113,7 @@ const kuerzesterWeg: Scene = {
   alt: 'Ein Motorboot fährt auf dem kürzesten Weg durch die innere Uferzone zum Steg.',
   metresPerUnit: 5,
   shore: { y: 90, zones: true },
-  marks: [{ kind: 'landing', at: { x: 60, y: 80 }, label: 'Steg' }],
+  marks: [{ kind: 'landing', at: { x: 60, y: 77 }, label: 'Steg' }],
   boats: [{ id: 'm', kind: 'motor', from: { x: 54, y: 16 }, to: { x: 54, y: 82 } }],
 }
 

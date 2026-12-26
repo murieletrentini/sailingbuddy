@@ -107,6 +107,10 @@
   fill: none;
 }
 
+.distanceEnd {
+  fill: var(--color-ink);
+}
+
 .pole {
   stroke: var(--color-ink);
   stroke-width: 0.5;
