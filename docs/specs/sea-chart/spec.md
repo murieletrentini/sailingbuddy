@@ -80,6 +80,7 @@ Technical choices (not asked separately, easy to change):
 - The position of the current lesson run or review run (which questions are still to answer, in which order) is stored on the device after every answer.
 - Opening the same lesson again, or tapping the banner during an unfinished review run, continues there.
 - Practice runs are not resumed.
+- For Lektionen, the [resume or restart spec](../resume-or-restart/spec.md) replaces this: the app asks first.
 
 ### Review
 - Due when today (app clock) ≥ the lesson's due date. Due lessons are counted in the banner and marked on the chart.
