@@ -51,6 +51,17 @@ export const currentQuestion = (run: QuestionRun): string | undefined => run.que
 
 export const isDone = (run: QuestionRun) => run.queue.length === 0
 
+/** Whether the run was left partway: past its first Schritt or first answer, with a Frage still to answer. */
+export const isHalfFinished = (run: QuestionRun): boolean =>
+  !isDone(run) && (run.step !== 0 || run.answered > 0 || run.points !== undefined)
+
+/** Where the run stands, as its screens name it: «Schritt 2 von 7» or «Frage 3 von 8». */
+export function positionOf(run: QuestionRun, lesson: Lesson): string {
+  const step = currentStep(run, lesson)
+  if (step) return `Schritt ${lesson.steps!.indexOf(step) + 1} von ${lesson.steps!.length}`
+  return `Frage ${lesson.questions.findIndex((q) => q.id === currentQuestion(run)) + 1} von ${lesson.questions.length}`
+}
+
 /** Records an attempt: a Frage that is not fully right goes to the end; only its first attempt scores. */
 export function answer(run: QuestionRun, { full, points }: Pick<Judgement, 'full' | 'points'>): QuestionRun {
   const [first, ...rest] = run.queue
