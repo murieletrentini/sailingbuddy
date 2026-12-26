@@ -100,7 +100,7 @@ Carried over from earlier features: the content pipeline ([ADR 0003](../../adr/0
 
 ### 8. Checked content
 - Fakten are read from the page images, not from the OCR text alone. Each is compared with the BSV (SR 747.201.1), and the Faktenregister records which version was used.
-- On p. 62 the right edge of the scan is cut off. Missing words are confirmed from the BSV. If the BSV does not settle one, the Fakt is `needs-info` and goes to the user.
+- The first scan of p. 62 is cut off on the right. The rescan (r-012) is complete, so the Fakten of p. 62 come from there.
 - After the content is written, a separate agent gets the Fragen without the key and judges every Antwort from the page images and the BSV. The result is recorded in this folder, and the user sees every disagreement before the pull request.
 - The copyright guard runs against the new text, locally and in CI.
 

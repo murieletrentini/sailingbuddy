@@ -67,15 +67,42 @@ describe('Szenen of the Kapitel Fahrregeln', () => {
     }
   })
 
-  it('let the lower boat in the Rangfolge give way, unless the blue light overrides it', () => {
+  it('draw distances to scale and keep every mark inside the box', () => {
     for (const { owner, scene } of scenes) {
-      if (!scene.givesWay || scene.boats.length !== 2 || scene.factId === V('3.a')) continue
+      const inside = (p: Point) => {
+        for (const v of [p.x, p.y]) {
+          expect(v, owner).toBeGreaterThanOrEqual(0)
+          expect(v, owner).toBeLessThanOrEqual(100)
+        }
+      }
+      for (const m of scene.marks ?? []) {
+        if (m.kind !== 'distance') {
+          inside(m.at)
+          continue
+        }
+        inside(m.from)
+        inside(m.to)
+        const metres = Math.hypot(m.to.x - m.from.x, m.to.y - m.from.y) * scene.metresPerUnit!
+        expect(Math.abs(metres - m.metres), owner).toBeLessThan(1)
+      }
+    }
+  })
+
+  it('let the lower boat in the Rangfolge give way, unless the blue light or a manövrierunfähiges Schiff overrides it', () => {
+    for (const { owner, scene } of scenes) {
+      if (!scene.givesWay || scene.boats.length !== 2 || scene.factId === V('3.a') || scene.factId === 'fahrregeln.419-11.c') continue
       const [a, b] = scene.boats
       const [rankA, rankB] = [rank[a.kind], rank[b.kind]]
       if (rankA === undefined || rankB === undefined || rankA === rankB) continue
       const lower = rankA > rankB ? a : b
       expect(scene.givesWay, owner).toBe(lower.id)
     }
+  })
+
+  it('let everyone give way to the manövrierunfähiges Schiff with the red flag (419-11.c)', () => {
+    const shown = scenes.filter((s) => s.scene.factId === 'fahrregeln.419-11.c')
+    expect(shown.length).toBeGreaterThan(0)
+    for (const { owner, scene } of shown) expect(scene.boats.find((b) => b.id === scene.givesWay)!.flag, owner).not.toBe('rot')
   })
 
   it('let the motor boat that has the other at Steuerbord give way (419-5.a)', () => {

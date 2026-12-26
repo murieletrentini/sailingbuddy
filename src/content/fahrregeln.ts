@@ -1,8 +1,11 @@
 import type { Scene } from '../scene/scene.ts'
-import type { Answer, Chapter, Question, Step } from './course.ts'
+import { frageIn, right, step, still, wrong } from './authoring.ts'
+import type { Chapter } from './course.ts'
+import { afterVortritt, beforeVortritt } from './fahrregelnEveryday.ts'
 
 /**
- * Kapitel «Fahrregeln» (book Ziff. 419), pilot: the Vortritt rules of Ziff. 419.3 to 419.8.
+ * Kapitel «Fahrregeln» (book Ziff. 419). Here: the Vortritt rules of Ziff. 419.3 to 419.8;
+ * the everyday rules around them are in fahrregelnEveryday.ts.
  * Every Schritt and Antwort cites Fakten from the Faktenregister (ADR 0003); the text is our own wording (ADR 0002).
  * Fragen -q run in the Lektion; Fragen -w are reworded ones that only appear in Wiederholungen, one per Fakt.
  */
@@ -16,13 +19,7 @@ const VORRANGSCHIFF = 'begriffe.201.vorrangschiff'
 const LUV = 'begriffe.201.luv'
 const SEGELSCHIFF = 'begriffe.201.segelschiff'
 
-const right = (text: string, ...factIds: string[]): Answer => ({ text, right: true, factIds })
-/** A wrong answer: the Fakt it is confused with, then the Fakten that prove it false. */
-const wrong = (text: string, confusedWith: string, ...factIds: string[]): Answer => ({ text, right: false, confusedWith, factIds })
-
-const frage = (id: string, text: string, answers: Answer[], extra: Partial<Question> = {}): Question => ({ id, text, answers, examRow: ROW, ...extra })
-
-const step = (id: string, text: string, factIds: string[], scene?: Scene): Step => ({ id, text, factIds, scene })
+const frage = frageIn(ROW)
 
 // Szenen: 100 × 100 units, north up. Boats move from → (via) → to.
 
@@ -219,23 +216,11 @@ const asternOfFischer: Scene = {
   factId: V('8.c'),
 }
 
-/** A still picture for a Frage: each boat a little way along its first course, before anyone gives way, no highlight. */
-export const still = (scene: Scene, alt: string): Scene => ({
-  ...scene,
-  alt,
-  givesWay: undefined,
-  factId: undefined,
-  boats: scene.boats.map(({ via, ...b }) => {
-    const aim = via ?? b.to
-    const share = (0.3 * Math.hypot(b.to.x - b.from.x, b.to.y - b.from.y)) / Math.hypot(aim.x - b.from.x, aim.y - b.from.y)
-    return { ...b, to: { x: b.from.x + (aim.x - b.from.x) * share, y: b.from.y + (aim.y - b.from.y) * share } }
-  }),
-})
-
 export const fahrregeln: Chapter = {
   id: '1',
   title: 'Fahrregeln',
   lessons: [
+    ...beforeVortritt,
     {
       id: '1.2',
       title: 'Wer weicht wem aus?',
@@ -632,5 +617,6 @@ export const fahrregeln: Chapter = {
         ]),
       ],
     },
+    ...afterVortritt,
   ],
 }
