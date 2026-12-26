@@ -5,6 +5,7 @@ import { questionFactIds, type Answer, type Question } from '../content/course'
 import { sourceLabel } from '../content/source'
 import type { Judgement } from '../progress/judge'
 import { SceneView } from '../scene/SceneView'
+import { SignalBars } from '../sound/SignalBars'
 import styles from './QuestionScreen.module.css'
 
 interface QuestionScreenProps {
@@ -54,6 +55,7 @@ export function QuestionScreen({ heading, question, number, total, done, judgeme
         {heading} · Frage {number} von {total}
       </p>
       {question.scene && <SceneView scene={question.scene} still />}
+      {question.sound && <SignalBars key={`${question.id}-sound`} signal={question.sound} />}
       <h1 id={`${id}-question`} className={styles.question}>
         {question.text}
       </h1>

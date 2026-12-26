@@ -1,6 +1,7 @@
 import { Button } from '../components/Button'
 import type { Step } from '../content/course'
 import { SceneView } from '../scene/SceneView'
+import { SignalBars } from '../sound/SignalBars'
 import styles from './QuestionScreen.module.css'
 
 interface StepScreenProps {
@@ -25,6 +26,7 @@ export function StepScreen({ heading, step, position, onContinue, onClose }: Ste
         {heading} · {position}
       </p>
       {step.scene && <SceneView key={step.id} scene={step.scene} />}
+      {step.sound && <SignalBars key={`${step.id}-sound`} signal={step.sound} />}
       <p className={styles.stepText}>{step.text}</p>
       <div className={styles.after}>
         <Button onClick={onContinue}>Weiter</Button>
