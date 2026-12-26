@@ -1,6 +1,7 @@
 /** Content shape: Kapitel → Lektion → Frage (see GLOSSARY.md). */
 
 import type { Scene } from '../scene/scene.ts'
+import type { SoundSignal } from '../sound/signal.ts'
 
 /** Antwort: one option of a Frage, true or false on its own. */
 export interface Answer {
@@ -21,6 +22,8 @@ export interface Question {
   examRow?: string
   /** A still Szene shown with the question. */
   scene?: Scene
+  /** A Schallzeichen the learner can play. */
+  sound?: SoundSignal
 }
 
 /** The Fakten a Frage tests: those behind any of its answers. */
@@ -39,6 +42,8 @@ export interface Step {
   /** The Fakten this Schritt teaches. */
   factIds: string[]
   scene?: Scene
+  /** A Schallzeichen the learner can play. */
+  sound?: SoundSignal
 }
 
 export interface Lesson {

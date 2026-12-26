@@ -1,0 +1,17 @@
+.signal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  max-width: 22rem;
+}
+
+.bars {
+  width: 100%;
+  fill: var(--color-sea);
+}
+
+.name {
+  margin: 0;
+  font-weight: 700;
+}
