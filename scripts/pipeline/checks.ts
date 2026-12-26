@@ -27,6 +27,7 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
       const f = byId.get(id)
       if (!f) problems.push(`${owner} cites unknown Fakt ${id}`)
       else if (f.status !== 'verified') problems.push(`${owner} cites Fakt ${id}, which is not verified`)
+      else if (f.notTaught) problems.push(`${owner} cites Fakt ${id}, which is not taught`)
     }
   }
 
@@ -59,6 +60,7 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
       if (a.right) return
       if (!a.confusedWith) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names no Fakt it is confused with`)
       else if (!byId.has(a.confusedWith)) problems.push(`Frage ${q.id}: wrong answer ${i + 1} names unknown Fakt ${a.confusedWith}`)
+      else if (byId.get(a.confusedWith)!.notTaught) problems.push(`Frage ${q.id}: wrong answer ${i + 1} is confused with Fakt ${a.confusedWith}, which is not taught`)
     })
   }
 
@@ -70,7 +72,7 @@ export function checkContent({ course, facts, rows }: { course: Course; facts: F
   const inLesson = new Set(lessons.flatMap((l) => l.questions).flatMap(questionFactIds))
   const inReview = new Set(lessons.flatMap((l) => l.reviewQuestions ?? []).flatMap(questionFactIds))
   for (const f of facts) {
-    if (f.status !== 'verified') continue
+    if (f.status !== 'verified' || f.notTaught) continue
     if (!inLesson.has(f.id)) problems.push(`Fakt ${f.id} is not tested by any Frage of a Lektion`)
     if (!inReview.has(f.id)) problems.push(`Fakt ${f.id} has no Frage for Wiederholungen`)
   }
