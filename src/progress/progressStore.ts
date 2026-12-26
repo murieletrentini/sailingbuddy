@@ -1,17 +1,18 @@
-import type { Course } from '../content/course'
 import type { DeviceStorage } from '../storage/deviceStorage'
-import { migrateLessonProgress } from './migrate'
 import { emptyProgress, type Progress } from './progress'
 import type { QuestionRun, ReviewRun } from './run'
 
-const KEYS = {
-  progress: 'sailingbuddy.progress.v2',
-  lessonRun: 'sailingbuddy.lessonRun',
-  reviewRun: 'sailingbuddy.reviewRun.v2',
-} as const
+/**
+ * Raised when saved data no longer fits the course, which starts everyone afresh.
+ * v3: the Lektionen of Kapitel 1 got new numbers (docs/specs/fahrregeln-everyday-rules).
+ */
+const VERSION = 'v3'
 
-/** Written by the version that scheduled per Lektion; read once, then left alone (ADR 0004). */
-const OLD_KEYS = { progress: 'sailingbuddy.progress', reviewRun: 'sailingbuddy.reviewRun' } as const
+const KEYS = {
+  progress: `sailingbuddy.progress.${VERSION}`,
+  lessonRun: `sailingbuddy.lessonRun.${VERSION}`,
+  reviewRun: `sailingbuddy.reviewRun.${VERSION}`,
+} as const
 
 function isProgress(value: unknown): value is Progress {
   const isRecord = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -33,7 +34,7 @@ export interface ProgressStore {
 }
 
 /** Progress and resume positions, kept through device storage (ADR 0001). */
-export function createProgressStore(storage: DeviceStorage, course: Course): ProgressStore {
+export function createProgressStore(storage: DeviceStorage): ProgressStore {
   function read<T>(key: string, fallback: T): T {
     const raw = storage.read(key)
     if (!raw) return fallback
@@ -50,13 +51,6 @@ export function createProgressStore(storage: DeviceStorage, course: Course): Pro
     return isProgress(saved) ? saved : null
   }
 
-  if (!savedProgress()) {
-    // The unfinished Lektion starts again with its Schritte: its Fragen may have changed since.
-    if (read<QuestionRun | null>(KEYS.lessonRun, null)) write(KEYS.lessonRun, null)
-    // Progress last: if the app closes in between, the next start does it all again.
-    write(KEYS.progress, migrateLessonProgress(course, read<unknown>(OLD_KEYS.progress, null)))
-  }
-
   return {
     progress: () => savedProgress() ?? emptyProgress(),
     saveProgress: (p) => write(KEYS.progress, p),
@@ -68,8 +62,6 @@ export function createProgressStore(storage: DeviceStorage, course: Course): Pro
       write(KEYS.progress, emptyProgress())
       write(KEYS.lessonRun, null)
       write(KEYS.reviewRun, null)
-      write(OLD_KEYS.progress, {})
-      write(OLD_KEYS.reviewRun, null)
     },
   }
 }

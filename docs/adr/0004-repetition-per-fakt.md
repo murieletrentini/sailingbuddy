@@ -10,7 +10,7 @@ The app remembers what a learner knows per Fakt: each Fakt has its own Runde and
 
 ## Consequences
 
-- Saved progress on learners' devices changes shape. The old record is migrated once and left in place untouched.
+- Saved progress on learners' devices changes shape. The old record is migrated once and left in place untouched. (Removed on 2026-12-26: Lektion numbers changed while nobody had real progress, so everyone starts afresh and the migration is gone.)
 - Finished Lektionen are recorded on their own, since Fakten are shared between Lektionen and cannot tell which Lektion was finished.
 - Every Antwort must name its Fakten, and every Fakt needs at least two Fragen.
 - Lektionen without Fakten (placeholders) have no Wiederholung.
