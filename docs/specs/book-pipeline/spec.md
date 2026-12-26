@@ -109,7 +109,7 @@ From the grilling (the user's decisions; "my pick" where the user asked me to ch
   6. «Abstände beim Ausweichen» (419.8).
 - A Lektion run:
   - Each Schritt shows a short German text (our own words) and, where it helps, a Szene. «Weiter» moves to the next Schritt, and after the last Schritt the Fragen start. Fragen run as today: wrong ones repeat at the end until all are right.
-  - Resume: if the Fragen had started, the run continues with the Fragen. Otherwise it starts again at the first Schritt.
+  - Resume: if the Fragen had started, the run continues with the Fragen. Otherwise it starts again at the first Schritt. (Replaced by the [resume or restart spec](../resume-or-restart/spec.md).)
 - Szenen are SVG built in code (CLAUDE.md graphics rule):
   - Shapes: motor boat, sailing boat with the Grosssegel on one side, Ruderboot, Kursschiff, Güterschiff, fishing boat with its signal, Segelbrett.
   - A wind arrow, and motion along paths.
