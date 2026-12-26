@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { course } from '../src/content/course.data.ts'
-import { allQuestions, findLesson, routeLessons, type Question } from '../src/content/course.ts'
+import { allQuestions, findLesson, questionFactIds, routeLessons, type Question } from '../src/content/course.ts'
 
 const first = findLesson(course, '1.1')!
 const second = findLesson(course, '1.2')!
@@ -73,8 +73,8 @@ test('a lesson shows its Schritte, then a wrong answer comes again until all are
   for (let i = 1; i < questions; i++) await answerQuestion(page, true)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(missed.text)
   await answerQuestion(page, true)
-  // Frage 1.1-q1 has two right answers: a wrong tick and two missed answers cost all three points, and the second attempt earns none back
-  await expect(page.getByText(`${questions * 3 - 3} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+  // Frage 1.1-q1 has one right answer: a wrong tick and the missed answer cost two points, and the second attempt earns none back
+  await expect(page.getByText(`${questions * 3 - 2} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
 
   await expect(page.getByRole('button', buoy(first.title, 'abgeschlossen'))).toBeVisible()
@@ -86,7 +86,7 @@ test('the feedback names the source in the book', async ({ page }) => {
   await page.getByRole('button', { name: 'Weiter' }).click()
   await readSteps(page)
   await tickAndCheck(page, first.questions[0], true)
-  await expect(page.getByText(/^Quelle im Buch: Ziff\. 419\.4, S\. \d+$/)).toBeVisible()
+  await expect(page.getByText(/^Quelle im Buch: Ziff\. 419\.1, S\. \d+$/)).toBeVisible()
 })
 
 test('an unfinished lesson resumes after a reload', async ({ page }) => {
@@ -229,7 +229,7 @@ test('the time jump brings the review, and a mistake shows its Schritt and bring
   await expect(page.getByText(/^Wiederholung · Frage 1 von/)).toBeVisible()
   await answerQuestion(page, false)
   await expect(page.getByText('Nochmals nachlesen')).toBeVisible()
-  // The reworded Fragen come first; 1.1-w1 tests when the Rangfolge applies, taught in the first Schritt
+  // The reworded Fragen come first; 1.1-w1 tests the choice of speed, taught in the first Schritt
   await expect(page.getByText(first.steps![0].text)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
 
@@ -261,39 +261,39 @@ test('three passed rounds make a lesson sicher', async ({ page }) => {
   await expect(page.getByRole('button', buoy(first.title, 'sicher'))).toBeVisible()
 })
 
-test('progress saved per Lektion by the older version is taken over', async ({ page }) => {
+test('progress saved by an older version starts afresh', async ({ page }) => {
   await page.goto('./')
-  await page.evaluate(() => {
+  await page.evaluate((id) => {
     localStorage.clear()
-    const due = { round: 2, due: '2026-01-01' }
-    const later = { round: 1, due: '2999-01-01' }
-    localStorage.setItem('sailingbuddy.progress', JSON.stringify({ '1.1': due, '1.2': due, '1.3': due, '1.4': due, '1.5': { sicher: true }, '1.6': later, '2.1': due }))
-  })
+    localStorage.setItem('sailingbuddy.progress', JSON.stringify({ '1.1': { sicher: true } }))
+    localStorage.setItem('sailingbuddy.progress.v2', JSON.stringify({ finished: ['1.1'], facts: { 'vortritt.419-4.a': { round: 1, due: '2026-01-01' } }, shown: {} }))
+    localStorage.setItem('sailingbuddy.lessonRun', JSON.stringify({ lessonId: id, queue: ['1.1-q2'], answered: 1, hadWrong: false, step: 7 }))
+  }, first.id)
   await page.reload()
-  await page.getByRole('button', { name: 'Vorheriges Kapitel' }).click()
-  const states = ['zum Wiederholen', 'zum Wiederholen', 'zum Wiederholen', 'zum Wiederholen', 'sicher', 'abgeschlossen']
-  for (const [i, state] of states.entries()) {
-    await expect(page.getByRole('button', buoy(findLesson(course, `1.${i + 1}`)!.title, state))).toBeVisible()
-  }
+  await expect(page.getByRole('button', buoy(first.title, 'nächste Lektion'))).toBeVisible()
+  await expect(banner(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText(first.steps![0].text)).toBeVisible()
+})
 
-  // A long absence comes in portions of 10
+test('a long absence comes back in portions of 10', async ({ page }) => {
+  const lessons = course.chapters[0].lessons
+  const taught = [...new Set(lessons.flatMap(allQuestions).flatMap(questionFactIds))]
+  await page.goto('./')
+  await page.evaluate(
+    ([finished, facts]) => {
+      localStorage.clear()
+      const due = Object.fromEntries(facts.map((id) => [id, { round: 2, due: '2026-01-01' }]))
+      localStorage.setItem('sailingbuddy.progress.v3', JSON.stringify({ finished, facts: due, shown: {} }))
+    },
+    [lessons.map((l) => l.id), taught],
+  )
+  await page.reload()
   await page.getByRole('button', { name: '10 Fragen zum Wiederholen' }).click()
   expect(await finishReview(page)).toBe(10)
   await expect(page.getByText(/^Heute sind noch \d+ Fragen fällig\.$/)).toBeVisible()
   await page.getByRole('button', { name: 'Weitere Fragen' }).click()
-  await finishReview(page)
-  await expect(page.getByText('Für heute ist nichts mehr zu wiederholen.')).toBeVisible()
-})
-
-test('a Lektion left half-finished in the older version starts again with its Schritte', async ({ page }) => {
-  await page.goto('./')
-  await page.evaluate(() => {
-    localStorage.clear()
-    localStorage.setItem('sailingbuddy.lessonRun', JSON.stringify({ lessonId: '1.1', queue: ['1.1-q2', '1.1-q3'], answered: 1, hadWrong: false, step: 7 }))
-  })
-  await page.reload()
-  await page.getByRole('button', { name: 'Weiter' }).click()
-  await expect(page.getByText(first.steps![0].text)).toBeVisible()
+  expect(await finishReview(page)).toBe(10)
 })
 
 test('progress can be reset on the developer page', async ({ page }) => {
@@ -326,6 +326,30 @@ test.describe('with the system in light mode', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   })
+})
+
+test('every Boje of a long Kapitel can be tapped on its own', async ({ page }) => {
+  await page.goto('./')
+  const lessons = course.chapters[0].lessons
+  expect(lessons.length).toBeGreaterThanOrEqual(12)
+  const chart = (await page.getByTestId('chart').boundingBox())!
+  const boxes = []
+  for (const l of lessons) {
+    const box = (await page.getByRole('button', { name: `${l.title}, ` }).boundingBox({ timeout: 2000 }))!
+    expect(box.width, l.id).toBeGreaterThanOrEqual(44)
+    expect(box.height, l.id).toBeGreaterThanOrEqual(44)
+    expect(box.x, l.id).toBeGreaterThanOrEqual(chart.x)
+    expect(box.y, l.id).toBeGreaterThanOrEqual(chart.y)
+    expect(box.x + box.width, l.id).toBeLessThanOrEqual(chart.x + chart.width)
+    expect(box.y + box.height, l.id).toBeLessThanOrEqual(chart.y + chart.height)
+    boxes.push({ id: l.id, ...box })
+  }
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+      expect(apart, `${a.id} and ${b.id}`).toBe(true)
+    }
+  }
 })
 
 test('nothing scrolls sideways', async ({ page }) => {

@@ -109,6 +109,7 @@ export function SeaChart({ course, progress, today, reviewCount, storage, sailFr
 
         <div
           className={styles.chart}
+          data-testid="chart"
           style={{ '--chart-art': `url(${import.meta.env.BASE_URL}seekarte.webp)` } as CSSProperties}
           onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipeStart.current = null)}>
           <svg className={styles.route} viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">

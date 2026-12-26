@@ -11,14 +11,30 @@ export interface Point {
 export const ROUTE_ENTRY: Point = { x: 50, y: CHART_HEIGHT }
 export const ROUTE_EXIT: Point = { x: 50, y: 0 }
 
-/** Buoy positions for a chapter of n lessons, from the bottom up, zig-zagging. */
+const TOP = 18
+const BOTTOM = 122
+
+/** Up to this many Bojen fit in a zig-zag of two columns; more of them would overlap on a phone. */
+const ZIGZAG_MAX = 7
+const COLUMNS = [20, 50, 80]
+/** How far the Route climbs from one Boje to the next within a row. */
+const ROW_CLIMB = 2
+
+/** Buoy positions for a chapter of n lessons, from the bottom up: a zig-zag, or rows of three sailed back and forth. */
 export function buoyPositions(n: number): Point[] {
-  const top = 18
-  const bottom = 122
-  return Array.from({ length: n }, (_, i) => ({
-    x: i % 2 === 0 ? 30 + (i % 3) * 4 : 70 - (i % 3) * 4,
-    y: n === 1 ? (top + bottom) / 2 : bottom - ((bottom - top) * i) / (n - 1),
-  }))
+  if (n <= ZIGZAG_MAX) {
+    return Array.from({ length: n }, (_, i) => ({
+      x: i % 2 === 0 ? 30 + (i % 3) * 4 : 70 - (i % 3) * 4,
+      y: n === 1 ? (TOP + BOTTOM) / 2 : BOTTOM - ((BOTTOM - TOP) * i) / (n - 1),
+    }))
+  }
+  const columns = COLUMNS.length
+  const rowStep = (BOTTOM - TOP - ROW_CLIMB * (columns - 1)) / (Math.ceil(n / columns) - 1)
+  return Array.from({ length: n }, (_, i) => {
+    const row = Math.floor(i / columns)
+    const inRow = i % columns
+    return { x: COLUMNS[row % 2 === 0 ? inRow : columns - 1 - inRow], y: BOTTOM - row * rowStep - inRow * ROW_CLIMB }
+  })
 }
 
 /** A smooth path through the points (midpoint quadratic curves). */
