@@ -1,0 +1,54 @@
+.dialog {
+  width: min(24rem, calc(100vw - 2 * var(--space-m)));
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-l);
+}
+
+.title {
+  margin: 0;
+  /* Keeps clear of the close button. */
+  padding-right: 2.75rem;
+  font-size: var(--font-size-h3);
+  overflow-wrap: anywhere;
+}
+
+.position {
+  margin: 0;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-m);
+  right: var(--space-m);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-sea-soft);
+  color: var(--color-sea);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-sail);
+  outline-offset: 2px;
+}

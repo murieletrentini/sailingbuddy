@@ -95,7 +95,92 @@ test('an unfinished lesson resumes after a reload', async ({ page }) => {
   await readSteps(page)
   await answerQuestion(page, true)
   await page.reload()
-  await expect(page.getByText(`Frage 2 von ${questions}`)).toBeVisible()
+  await expect(resumePopup(page)).toContainText(`Du warst bei Frage 2 von ${questions}.`)
+  await expect(page.getByRole('button', { name: 'Weiterfahren' })).toBeFocused()
+  await page.getByRole('button', { name: 'Weiterfahren' }).click()
+  await expect(page.getByText(`· Frage 2 von ${questions}`)).toBeVisible()
+  // The points from before the reload still count
+  for (let i = 1; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByText(`${questions * 3} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+})
+
+const resumePopup = (page: Page) => page.getByRole('dialog', { name: first.title })
+const firstBuoy = (page: Page) => page.getByRole('button', buoy(first.title, 'nächste Lektion'))
+const toChart = (page: Page) => page.getByRole('button', { name: 'Zur Seekarte' }).click()
+
+test('a Lektion left during its Schritte asks and goes on at the same Schritt', async ({ page }) => {
+  await page.goto('./')
+  await firstBuoy(page).click()
+  await toChart(page)
+  // Not past the first Schritt: nothing to go on with
+  await firstBuoy(page).click()
+  await expect(page.getByText(`Schritt 1 von ${steps}`)).toBeVisible()
+  await expect(resumePopup(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText(`Schritt 2 von ${steps}`)).toBeVisible()
+  await expect(resumePopup(page)).toHaveCount(0)
+  await toChart(page)
+
+  for (const open of [() => firstBuoy(page).click(), () => page.getByRole('button', { name: 'Weiter', exact: true }).click()]) {
+    await open()
+    await expect(resumePopup(page)).toContainText(`Du warst bei Schritt 2 von ${steps}.`)
+    await page.getByRole('button', { name: 'Weiterfahren' }).click()
+    await expect(page.getByText(`· Schritt 2 von ${steps}`)).toBeVisible()
+    await toChart(page)
+  }
+})
+
+test('closing the popup goes to the Seekarte and keeps the place', async ({ page }) => {
+  await page.goto('./')
+  await firstBuoy(page).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await toChart(page)
+  const ways = [
+    () => toChart(page),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(5, 5),
+    () => page.goBack(),
+  ]
+  for (const close of ways) {
+    await firstBuoy(page).click()
+    await expect(resumePopup(page)).toContainText(`Du warst bei Schritt 2 von ${steps}.`)
+    // A tap on the popup itself does not close it
+    await page.getByText(`Du warst bei Schritt 2 von ${steps}.`).click()
+    await expect(resumePopup(page)).toBeVisible()
+    await close()
+    await expect(resumePopup(page)).toHaveCount(0)
+    await expect(page).toHaveURL(/#\/$/)
+  }
+})
+
+test('starting again forgets the old place at once', async ({ page }) => {
+  await page.goto('./')
+  await firstBuoy(page).click()
+  await readSteps(page)
+  await answerQuestion(page, false)
+  await toChart(page)
+  await firstBuoy(page).click()
+  await expect(resumePopup(page)).toContainText(`Du warst bei Frage 2 von ${questions}.`)
+  await page.getByRole('button', { name: 'Von vorne beginnen' }).click()
+  await expect(page.getByText(`Schritt 1 von ${steps}`)).toBeVisible()
+  await toChart(page)
+
+  await firstBuoy(page).click()
+  await expect(resumePopup(page)).toHaveCount(0)
+  await readSteps(page)
+  // The mistake of the first run costs no points any more
+  for (let i = 0; i < questions; i++) await answerQuestion(page, true)
+  await expect(page.getByText(`${questions * 3} von ${questions * 3} Punkten beim ersten Versuch`)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+
+  // An Übung is never asked about
+  await page.getByRole('button', buoy(first.title, 'abgeschlossen')).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText(`Schritt 2 von ${steps}`)).toBeVisible()
+  await toChart(page)
+  await page.getByRole('button', buoy(first.title, 'abgeschlossen')).click()
+  await expect(page.getByText(`Schritt 1 von ${steps}`)).toBeVisible()
+  await expect(resumePopup(page)).toHaveCount(0)
 })
 
 test('a lesson counts as finished even if the app is closed on its end screen', async ({ page }) => {
