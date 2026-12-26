@@ -186,6 +186,17 @@ test('progress saved per Lektion by the older version is taken over', async ({ p
   await expect(page.getByText('Für heute ist nichts mehr zu wiederholen.')).toBeVisible()
 })
 
+test('a Lektion left half-finished in the older version starts again with its Schritte', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => {
+    localStorage.clear()
+    localStorage.setItem('sailingbuddy.lessonRun', JSON.stringify({ lessonId: '1.1', queue: ['1.1-q2', '1.1-q3'], answered: 1, hadWrong: false, step: 7 }))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText(first.steps![0].text)).toBeVisible()
+})
+
 test('progress can be reset on the developer page', async ({ page }) => {
   await page.goto('./')
   await finishLesson(page)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answer, currentQuestion, currentStep, isDone, nextStep, resumableRun, runPoints, startReview, startRun, stepFor } from './run'
+import { answer, currentQuestion, currentStep, isDone, nextStep, resumableRun, runPoints, startRun, stepFor } from './run'
 
 const answers = (...factIds: string[]) => ['x', 'y', 'z'].map((text, i) => ({ text, right: i === 0, factIds }))
 /** What a Frage scored: 3 is fully right. */
@@ -66,12 +66,6 @@ describe('Lektion with Schritte', () => {
     run = nextStep(run)
     expect(currentStep(run, withSteps)?.id).toBe('s2')
     run = nextStep(run)
-    expect(currentStep(run, withSteps)).toBeUndefined()
-    expect(currentQuestion(run)).toBe('a')
-  })
-
-  it('starts a Wiederholung with the Fragen, not the Schritte', () => {
-    const run = startReview(withSteps)
     expect(currentStep(run, withSteps)).toBeUndefined()
     expect(currentQuestion(run)).toBe('a')
   })

@@ -1,8 +1,8 @@
-import { findLesson, type Course } from '../content/course'
+import type { Course } from '../content/course'
 import type { DeviceStorage } from '../storage/deviceStorage'
 import { migrateLessonProgress } from './migrate'
 import { emptyProgress, type Progress } from './progress'
-import { startReview, type QuestionRun, type ReviewRun } from './run'
+import type { QuestionRun, ReviewRun } from './run'
 
 const KEYS = {
   progress: 'sailingbuddy.progress.v2',
@@ -51,10 +51,8 @@ export function createProgressStore(storage: DeviceStorage, course: Course): Pro
   }
 
   if (!savedProgress()) {
-    // The unfinished Lektion starts again at its Fragen: its Fragen may have changed since.
-    const run = read<QuestionRun | null>(KEYS.lessonRun, null)
-    const lesson = run ? findLesson(course, run.lessonId) : undefined
-    if (run) write(KEYS.lessonRun, lesson ? startReview(lesson) : null)
+    // The unfinished Lektion starts again with its Schritte: its Fragen may have changed since.
+    if (read<QuestionRun | null>(KEYS.lessonRun, null)) write(KEYS.lessonRun, null)
     // Progress last: if the app closes in between, the next start does it all again.
     write(KEYS.progress, migrateLessonProgress(course, read<unknown>(OLD_KEYS.progress, null)))
   }
